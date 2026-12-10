@@ -130,6 +130,23 @@ export class R2ClientService {
     );
   }
 
+  // Đọc toàn bộ nội dung 1 object vào bộ nhớ — dùng cho xử lý ảnh phía server (chèn watermark ở
+  // Thư viện Media, xem media/media-watermark.service.ts). Chỉ dành cho file nhỏ (ảnh vài MB), KHÔNG
+  // dùng cho file tải về lớn (những file đó đi qua presigned URL bên dưới).
+  async getObjectBuffer(providerId: string, key: string): Promise<Buffer> {
+    const provider = await this.getProvider(providerId);
+    const client = this.buildClient(provider);
+    const result = await client.send(
+      new GetObjectCommand({
+        Bucket: this.requireBucket(provider),
+        Key: this.toPrefixedKey(provider, key),
+      }),
+    );
+    if (!result.Body) throw new NotFoundException('Object rỗng');
+    const bytes = await result.Body.transformToByteArray();
+    return Buffer.from(bytes);
+  }
+
   // "Tạo link từ cloud key" — sinh presigned URL tạm thời từ object key đã lưu trong DownloadLink,
   // không cần bucket public. Không log URL ra ngoài — chỉ trả cho người dùng đã được cấp quyền tải.
   async getPresignedDownloadUrl(

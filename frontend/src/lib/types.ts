@@ -710,6 +710,31 @@ export interface MediaFileListResponse {
   total: number;
 }
 
+// Ảnh watermark đã tải lên (GET /media/watermarks) — lưu ở uploads/watermarks, luôn là PNG.
+export interface WatermarkAsset {
+  id: string;
+  url: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  createdAt: string;
+}
+
+export type WatermarkMode = "overwrite" | "copy";
+
+export interface WatermarkItemResult {
+  path: string;
+  ok: boolean;
+  skipped?: boolean;
+  error?: string;
+  newPath?: string;
+  url?: string;
+}
+
+export interface ApplyWatermarkResponse {
+  results: WatermarkItemResult[];
+}
+
 export interface PublicProfile {
   id: string;
   displayName: string;

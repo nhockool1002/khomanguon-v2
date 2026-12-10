@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  Param,
   Post,
   Query,
   UploadedFile,
@@ -13,6 +14,8 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 import { MediaService } from './media.service';
+import { MediaWatermarkService } from './media-watermark.service';
+import { ApplyWatermarkDto } from './dto/apply-watermark.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../roles/guards/permissions.guard';
@@ -32,11 +35,15 @@ const ALLOWED_MIME_TYPES = [
   'image/gif',
 ];
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
+// Ảnh watermark (logo/chữ ký) — PNG/WebP nền trong suốt là chính, vẫn nhận JPEG.
+const WATERMARK_MIME_TYPES = ['image/png', 'image/webp', 'image/jpeg'];
+const WATERMARK_MAX_FILE_SIZE = 2 * 1024 * 1024;
 
 @Controller('media')
 export class MediaController {
   constructor(
     private readonly mediaService: MediaService,
+    private readonly watermarkService: MediaWatermarkService,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -130,5 +137,60 @@ export class MediaController {
   ) {
     if (!path) throw new BadRequestException('Thiếu path');
     return this.mediaService.remove(path, storageProviderId || undefined);
+  }
+
+  // ───────────────────────── Watermark (chỉ trang Thư viện Media, quyền media.manage) ─────────
+  // Không mở cho post.create như list()/upload(): chèn watermark (nhất là chế độ ghi đè) sửa ảnh
+  // đang được nhiều bài viết dùng chung — cùng mức rủi ro với xoá ảnh, nên cùng bar quyền với DELETE.
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.MEDIA_MANAGE)
+  @Get('watermarks')
+  listWatermarks() {
+    return this.watermarkService.listWatermarks();
+  }
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.MEDIA_MANAGE)
+  @Post('watermarks')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: memoryStorage(),
+      limits: { fileSize: WATERMARK_MAX_FILE_SIZE },
+      fileFilter: (_req, file, callback) => {
+        if (!WATERMARK_MIME_TYPES.includes(file.mimetype)) {
+          callback(
+            new BadRequestException('Watermark chỉ nhận ảnh PNG/WebP/JPEG'),
+            false,
+          );
+          return;
+        }
+        callback(null, true);
+      },
+    }),
+  )
+  uploadWatermark(@UploadedFile() file: Express.Multer.File) {
+    if (!file) throw new BadRequestException('Thiếu file');
+    return this.watermarkService.saveWatermark(file.buffer);
+  }
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.MEDIA_MANAGE)
+  @Delete('watermarks/:id')
+  async removeWatermark(@Param('id') id: string) {
+    await this.watermarkService.removeWatermark(id);
+    return { ok: true };
+  }
+
+  // Chèn watermark cho 1 lô ảnh (tối đa WATERMARK_MAX_ITEMS_PER_REQUEST/lần — frontend tự chia lô
+  // khi chạy hàng loạt). Luôn trả 200 kèm kết quả từng ảnh, lỗi riêng lẻ không làm hỏng cả lô.
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.MEDIA_MANAGE)
+  @Post('watermark')
+  applyWatermark(
+    @Body() dto: ApplyWatermarkDto,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.watermarkService.apply(dto, user.id);
   }
 }
