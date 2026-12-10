@@ -8,11 +8,15 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { formatFileSize } from "@/lib/format";
 import { toAbsoluteUploadUrl as absoluteUrl } from "@/lib/upload";
 import { LOCAL_SOURCE, useMediaStorageTargets } from "@/lib/use-media-storage-targets";
-import type { MediaFile, MediaFileListResponse } from "@/lib/types";
+import type { MediaFile, MediaFileListResponse, WatermarkItemResult, WatermarkMode } from "@/lib/types";
+import { WatermarkModal } from "@/components/watermark-modal";
+import { isWatermarkable } from "@/lib/watermark-layout";
 import { ErrorBanner, SuccessBanner } from "@/components/ui";
 import { ForbiddenPage } from "@/components/forbidden-page";
 
 const PAGE_SIZE = 24;
+// Trần limit của GET /media (media.service.ts) — dùng khi "Chọn tất cả kết quả" gom mọi trang.
+const MAX_LIST_LIMIT = 60;
 
 export default function MediaLibraryPage() {
   const { user, loading } = useAuth();
@@ -29,6 +33,18 @@ export default function MediaLibraryPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [selected, setSelected] = useState<MediaFile | null>(null);
   const { targets, activeSource, setActiveSource } = useMediaStorageTargets();
+  // Chọn nhiều ảnh để chèn watermark hàng loạt — Map path->MediaFile để giữ lựa chọn khi chuyển trang.
+  const [selectMode, setSelectMode] = useState(false);
+  const [picked, setPicked] = useState<Map<string, MediaFile>>(new Map());
+  const [selectingAll, setSelectingAll] = useState(false);
+  const [watermarkFiles, setWatermarkFiles] = useState<MediaFile[] | null>(null);
+  // Ảnh /uploads cache "1y, immutable" — sau khi GHI ĐÈ watermark, URL không đổi nên phải thêm
+  // ?v= để trình duyệt admin tải lại ảnh mới thay vì hiện bản cache cũ.
+  const [cacheBust, setCacheBust] = useState(0);
+  const imgSrc = (file: MediaFile) => {
+    const url = absoluteUrl(file.url);
+    return cacheBust ? `${url}${url.includes("?") ? "&" : "?"}v=${cacheBust}` : url;
+  };
 
   useEffect(() => {
     if (!loading && !user) router.replace("/dang-nhap");
@@ -59,17 +75,20 @@ export default function MediaLibraryPage() {
     setActiveSource(source);
     setPage(1);
     setSelected(null);
+    // Lựa chọn gắn với 1 nguồn lưu trữ (path Local khác key Cloud) — đổi tab thì bỏ chọn.
+    setPicked(new Map());
   }
 
   // Đóng modal xem chi tiết bằng phím Esc.
   useEffect(() => {
-    if (!selected) return;
+    // Modal watermark đang mở (mở từ modal chi tiết) tự xử lý Esc riêng — không đóng luôn modal chi tiết.
+    if (!selected || watermarkFiles) return;
     function handleKey(e: KeyboardEvent) {
       if (e.key === "Escape") setSelected(null);
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [selected]);
+  }, [selected, watermarkFiles]);
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
@@ -117,6 +136,65 @@ export default function MediaLibraryPage() {
     }
   }
 
+  function togglePick(file: MediaFile) {
+    setPicked((prev) => {
+      const next = new Map(prev);
+      if (next.has(file.path)) next.delete(file.path);
+      else next.set(file.path, file);
+      return next;
+    });
+  }
+
+  function pickCurrentPage() {
+    setPicked((prev) => {
+      const next = new Map(prev);
+      for (const f of items) if (isWatermarkable(f.mimeType)) next.set(f.path, f);
+      return next;
+    });
+  }
+
+  // Gom mọi trang của kết quả hiện tại (theo bộ lọc q + tab nguồn) — phục vụ "chèn watermark toàn bộ".
+  async function pickAllResults() {
+    setSelectingAll(true);
+    setError(null);
+    try {
+      const all: MediaFile[] = [];
+      for (let p = 1; ; p++) {
+        const query = new URLSearchParams({ page: String(p), limit: String(MAX_LIST_LIMIT) });
+        if (q) query.set("q", q);
+        if (activeSource !== LOCAL_SOURCE) query.set("storageProviderId", activeSource);
+        const res = await apiFetch<MediaFileListResponse>(`/media?${query.toString()}`);
+        all.push(...res.items);
+        if (res.items.length < MAX_LIST_LIMIT || all.length >= res.total) break;
+      }
+      setPicked(new Map(all.filter((f) => isWatermarkable(f.mimeType)).map((f) => [f.path, f])));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Không tải được danh sách");
+    } finally {
+      setSelectingAll(false);
+    }
+  }
+
+  function exitSelectMode() {
+    setSelectMode(false);
+    setPicked(new Map());
+  }
+
+  function handleWatermarkDone(results: WatermarkItemResult[], mode: WatermarkMode) {
+    const ok = results.filter((r) => r.ok).length;
+    const failed = results.length - ok;
+    setMessage(
+      `${mode === "overwrite" ? "Đã ghi đè watermark" : "Đã tạo bản sao có watermark"} cho ${ok} ảnh` +
+        (failed ? ` (${failed} lỗi/bỏ qua)` : "") +
+        ".",
+    );
+    if (mode === "overwrite") setCacheBust(Date.now());
+    else setPage(1);
+    setSelected(null);
+    setPicked(new Map());
+    loadFiles();
+  }
+
   async function handleCopyUrl(file: MediaFile) {
     await navigator.clipboard.writeText(absoluteUrl(file.url));
     setMessage(`Đã copy URL: ${file.fileName}`);
@@ -141,6 +219,14 @@ export default function MediaLibraryPage() {
             Quản lý ảnh đã tải lên (uploads/posts/yyyy/mm/dd) — tương tự Media Library của WordPress.
           </p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
+          className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+        >
+          {selectMode ? "Thoát chọn nhiều" : "☑ Chọn nhiều / Watermark"}
+        </button>
         <label className="w-fit cursor-pointer rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a]">
           {uploading ? "Đang tải lên..." : "＋ Tải tệp lên"}
           <input
@@ -152,10 +238,42 @@ export default function MediaLibraryPage() {
             className="hidden"
           />
         </label>
+        </div>
       </div>
 
       <ErrorBanner message={error} />
       <SuccessBanner message={message} />
+
+      {selectMode && (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#1d3557]/30 bg-[#1d3557]/5 px-3 py-2 text-sm">
+          <span className="font-medium text-[#1d3557]">Đã chọn {picked.size} ảnh</span>
+          <button type="button" onClick={pickCurrentPage} className="rounded px-2 py-1 text-zinc-700 hover:bg-white">
+            Chọn cả trang này
+          </button>
+          <button
+            type="button"
+            onClick={pickAllResults}
+            disabled={selectingAll}
+            className="rounded px-2 py-1 text-zinc-700 hover:bg-white disabled:opacity-50"
+          >
+            {selectingAll ? "Đang gom..." : `Chọn tất cả kết quả (${total})`}
+          </button>
+          {picked.size > 0 && (
+            <button type="button" onClick={() => setPicked(new Map())} className="rounded px-2 py-1 text-zinc-500 hover:bg-white">
+              Bỏ chọn
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setWatermarkFiles(Array.from(picked.values()))}
+            disabled={picked.size === 0}
+            className="ml-auto rounded-md bg-[#1d3557] px-3 py-1.5 font-medium text-white hover:bg-[#16294a] disabled:opacity-40"
+          >
+            Chèn watermark ({picked.size})
+          </button>
+          <span className="w-full text-xs text-zinc-500">Ảnh GIF không hỗ trợ watermark nên không chọn được.</span>
+        </div>
+      )}
 
       <div className="flex gap-1 border-b border-zinc-200">
         <button
@@ -227,15 +345,31 @@ export default function MediaLibraryPage() {
             <button
               key={file.path}
               type="button"
-              onClick={() => setSelected(file)}
-              className="group flex aspect-square overflow-hidden rounded-md border border-zinc-200 bg-zinc-100 transition-colors hover:border-[#1d3557]"
+              onClick={() => {
+                if (!selectMode) setSelected(file);
+                else if (isWatermarkable(file.mimeType)) togglePick(file);
+              }}
+              className={`group relative flex aspect-square overflow-hidden rounded-md border bg-zinc-100 transition-colors hover:border-[#1d3557] ${
+                picked.has(file.path) ? "border-[#1d3557] ring-2 ring-[#1d3557]" : "border-zinc-200"
+              } ${selectMode && !isWatermarkable(file.mimeType) ? "cursor-not-allowed opacity-40" : ""}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={absoluteUrl(file.url)}
+                src={imgSrc(file)}
                 alt={file.fileName}
                 className="h-full w-full object-cover transition-transform group-hover:scale-105"
               />
+              {selectMode && isWatermarkable(file.mimeType) && (
+                <span
+                  className={`absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded border text-xs font-bold ${
+                    picked.has(file.path)
+                      ? "border-[#1d3557] bg-[#1d3557] text-white"
+                      : "border-zinc-400 bg-white/90 text-transparent"
+                  }`}
+                >
+                  ✓
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -277,7 +411,7 @@ export default function MediaLibraryPage() {
             <div className="flex flex-1 items-center justify-center overflow-hidden rounded-md bg-zinc-100 sm:max-w-md">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={absoluteUrl(selected.url)}
+                src={imgSrc(selected)}
                 alt={selected.fileName}
                 className="max-h-[70vh] w-full object-contain"
               />
@@ -315,7 +449,16 @@ export default function MediaLibraryPage() {
                 )}
               </dl>
               <p className="break-all text-xs text-zinc-400">{selected.path}</p>
-              <div className="mt-auto flex gap-2">
+              {isWatermarkable(selected.mimeType) && (
+                <button
+                  type="button"
+                  onClick={() => setWatermarkFiles([selected])}
+                  className="mt-auto rounded-md bg-[#1d3557] px-2 py-1.5 text-xs font-medium text-white hover:bg-[#16294a]"
+                >
+                  Chèn watermark
+                </button>
+              )}
+              <div className={`${isWatermarkable(selected.mimeType) ? "" : "mt-auto "}flex gap-2`}>
                 <button
                   type="button"
                   onClick={() => handleCopyUrl(selected)}
@@ -334,6 +477,15 @@ export default function MediaLibraryPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {watermarkFiles && (
+        <WatermarkModal
+          files={watermarkFiles}
+          storageProviderId={activeSource !== LOCAL_SOURCE ? activeSource : undefined}
+          onClose={() => setWatermarkFiles(null)}
+          onDone={handleWatermarkDone}
+        />
       )}
     </div>
   );
