@@ -1,4 +1,7 @@
-FROM node:22-alpine AS base
+# Ghim bản Alpine (3.24) thay vì tag trôi "22-alpine": ngày 2026-12-09 tag đó nhảy lên Alpine 3.25,
+# nơi gói postgresql16-client (cài ở stage runtime bên dưới) không còn nữa, làm deploy-backend vỡ ở
+# bước apk add. Khi nâng Postgres production lên bản mới thì đổi cùng lúc cả tag này lẫn gói client.
+FROM node:22-alpine3.24 AS base
 WORKDIR /app
 RUN corepack enable
 
