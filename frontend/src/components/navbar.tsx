@@ -1,13 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { Bookmark, LogOut, Menu, MessageSquareText, Wallet as WalletIcon, X } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import type { MenuItem } from "@/lib/types";
 import { LogoMark } from "./logo-mark";
 import { NotificationBell } from "./notification-bell";
 import { FeedbackModal } from "./feedback-modal";
+import { MOTO_GAME_LABEL, MotoGameModal } from "./moto-game-modal";
+
+// Mobile = màn hình hẹp hoặc thiết bị cảm ứng: không hiện modal game lẫn nút trên thanh menu.
+const MOBILE_QUERY = "(max-width: 767px), (pointer: coarse)";
+
+function subscribeMobile(onChange: () => void) {
+  const mq = window.matchMedia(MOBILE_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
 
 export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
   // Chỉ hiển thị mục gốc, công khai (roleSlugs rỗng) — lọc theo vai trò user cụ thể
@@ -23,6 +34,18 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
   // Nút Feedback hoạt động cả khi chưa đăng nhập/đang loading — đặt ngoài mọi nhánh loading/user ở
   // dưới, không phụ thuộc trạng thái auth.
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  // Modal game Moto 3D BRAWL: tự mở 1 lần khi người xem vào thẳng trang chủ (giá trị khởi tạo —
+  // Navbar không unmount khi chuyển trang nên quay lại "/" bằng điều hướng nội bộ không mở lại),
+  // và mở lại bất cứ lúc nào bằng nút đứng đầu thanh menu.
+  const pathname = usePathname();
+  const [motoOpen, setMotoOpen] = useState(() => pathname === "/");
+  // Snapshot phía server = true (coi như mobile): HTML render sẵn không chứa nút/iframe game, chỉ
+  // desktop mới thêm vào sau khi hydrate — mobile không bao giờ tải game dù chỉ trong chốc lát.
+  const isMobile = useSyncExternalStore(
+    subscribeMobile,
+    () => window.matchMedia(MOBILE_QUERY).matches,
+    () => true,
+  );
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -201,8 +224,18 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
           </div>
         )}
 
-        {publicRootMenus.length > 0 && (
+        {(publicRootMenus.length > 0 || !isMobile) && (
           <div className="flex items-center gap-1 overflow-x-auto border-t border-white/10 px-6 py-2">
+            {!isMobile && (
+              <button
+                type="button"
+                onClick={() => setMotoOpen(true)}
+                aria-haspopup="dialog"
+                className="mr-1 whitespace-nowrap rounded-md bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-2.5 py-1 text-xs font-semibold text-[#1d3557] hover:opacity-90"
+              >
+                🏍️ {MOTO_GAME_LABEL}
+              </button>
+            )}
             {publicRootMenus.map((m) => (
               <Link
                 key={m.id}
@@ -219,6 +252,7 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
         )}
       </header>
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+      <MotoGameModal open={motoOpen && !isMobile} onClose={() => setMotoOpen(false)} />
     </>
   );
 }
