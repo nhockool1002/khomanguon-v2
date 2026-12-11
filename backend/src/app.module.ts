@@ -1,3 +1,5 @@
+import { SentryModule, SentryGlobalFilter } from '@sentry/nestjs/setup';
+import { APP_FILTER } from '@nestjs/core';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -47,6 +49,8 @@ import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
+    // Đứng đầu danh sách theo hướng dẫn của Sentry — no-op khi chưa init (không có SENTRY_DSN).
+    SentryModule.forRoot(),
     ConfigModule.forRoot({ isGlobal: true }),
     ScheduleModule.forRoot(),
     PrismaModule,
@@ -92,6 +96,12 @@ import { AnalyticsModule } from './analytics/analytics.module';
     AnalyticsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    // Filter toàn cục: gửi lỗi KHÔNG mong đợi (5xx, lỗi lạ) lên Sentry rồi trả response y hệt filter
+    // mặc định của Nest (kế thừa BaseExceptionFilter). HttpException 4xx (validate, 401/403/404...)
+    // là lỗi "đúng nghiệp vụ" nên Sentry tự bỏ qua, không làm nhiễu dashboard.
+    { provide: APP_FILTER, useClass: SentryGlobalFilter },
+  ],
 })
 export class AppModule {}
