@@ -2,7 +2,10 @@ import { promises as fs } from 'fs';
 import { dirname, basename, join, relative, sep } from 'path';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { R2ClientService } from '../storage/r2-client.service';
+import {
+  type CloudObjectSummary,
+  R2ClientService,
+} from '../storage/r2-client.service';
 import {
   MEDIA_KEY_PREFIX,
   MEDIA_ROOT,
@@ -44,8 +47,19 @@ function toRelPath(absolutePath: string): string {
 // liệt kê object THẬT trong bucket (r2Client.listObjects) thay vì tin vào 1 bảng DB có thể lệch nếu
 // object bị xoá/thêm ngoài luồng app. Bảng MediaFile ở cả 2 trường hợp chỉ dùng để bổ sung tên
 // gốc/người tải lên khi ảnh được tải qua chính endpoint /media, không phải nguồn liệt kê chính.
+// Liệt kê đủ bucket giờ có thể là nhiều lượt ListObjectsV2 (1000 object/lượt) — mỗi lần chuyển
+// trang/tìm kiếm trong Thư viện Media mà liệt kê lại từ đầu sẽ chậm và tốn request R2. Cache ngắn
+// theo provider, xoá ngay khi chính app thêm/xoá object (putCloudObject/remove) nên thao tác của
+// admin luôn thấy kết quả tức thì; chỉ thay đổi NGOÀI app mới trễ tối đa TTL.
+const CLOUD_LIST_CACHE_TTL_MS = 60_000;
+
 @Injectable()
 export class MediaService {
+  private readonly cloudListCache = new Map<
+    string,
+    { expiresAt: number; objects: CloudObjectSummary[] }
+  >();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly r2Client: R2ClientService,
@@ -157,10 +171,7 @@ export class MediaService {
     }
     const publicBase = provider.publicBaseUrl.replace(/\/+$/, '');
 
-    const objects = await this.r2Client.listObjects(
-      storageProviderId,
-      MEDIA_KEY_PREFIX,
-    );
+    const objects = await this.listCloudObjectsCached(storageProviderId);
 
     const fileNames = objects.map((o) => basename(o.key));
     const dbRows = fileNames.length
@@ -209,6 +220,26 @@ export class MediaService {
     });
 
     return { items, total };
+  }
+
+  private async listCloudObjectsCached(
+    storageProviderId: string,
+  ): Promise<CloudObjectSummary[]> {
+    const cached = this.cloudListCache.get(storageProviderId);
+    if (cached && cached.expiresAt > Date.now()) return cached.objects;
+    const objects = await this.r2Client.listObjects(
+      storageProviderId,
+      MEDIA_KEY_PREFIX,
+    );
+    this.cloudListCache.set(storageProviderId, {
+      expiresAt: Date.now() + CLOUD_LIST_CACHE_TTL_MS,
+      objects,
+    });
+    return objects;
+  }
+
+  invalidateCloudList(storageProviderId: string): void {
+    this.cloudListCache.delete(storageProviderId);
   }
 
   // "key" luôn theo cấu trúc "posts/yyyy/mm/dd/<uuid>.ext" (xem buildDatedKey trong
@@ -304,6 +335,7 @@ export class MediaService {
     contentType: string,
   ): Promise<void> {
     await this.r2Client.putObject(storageProviderId, key, buffer, contentType);
+    this.invalidateCloudList(storageProviderId);
   }
 
   async remove(path: string, storageProviderId?: string): Promise<void> {
@@ -312,6 +344,7 @@ export class MediaService {
         throw new NotFoundException('Đường dẫn không hợp lệ');
       }
       await this.r2Client.deleteObject(storageProviderId, path);
+      this.invalidateCloudList(storageProviderId);
       await this.prisma.mediaFile.deleteMany({
         where: { storageProviderId, fileName: basename(path) },
       });
