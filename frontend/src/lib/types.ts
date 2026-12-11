@@ -735,6 +735,30 @@ export interface ApplyWatermarkResponse {
   results: WatermarkItemResult[];
 }
 
+// Mẫu watermark (GET/PUT /media/watermark-config) — 1 ảnh watermark + vị trí/kích thước/độ đậm đặt
+// tên để dùng lại; autoApply = tự chèn mẫu đó cho mọi ảnh tải vào Thư viện Media.
+export interface WatermarkPreset {
+  id: string;
+  name: string;
+  watermarkId: string;
+  x: number;
+  y: number;
+  scale: number;
+  opacity: number;
+  margin: number;
+}
+
+export interface WatermarkConfig {
+  presets: WatermarkPreset[];
+  autoApply: { enabled: boolean; presetId: string | null };
+}
+
+// GET /media/watermark-auto — trạng thái gọn cho UI tải lên (quyền post.create).
+export interface WatermarkAutoStatus {
+  enabled: boolean;
+  presetName: string | null;
+}
+
 export interface PublicProfile {
   id: string;
   displayName: string;

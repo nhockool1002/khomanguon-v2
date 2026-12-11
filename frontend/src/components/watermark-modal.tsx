@@ -18,9 +18,12 @@ import type {
   MediaFile,
   WatermarkAsset,
   WatermarkItemResult,
+  WatermarkConfig,
   WatermarkMode,
+  WatermarkPreset,
 } from "@/lib/types";
 import { ErrorBanner } from "@/components/ui";
+import { TextWatermarkDialog } from "@/components/text-watermark-dialog";
 
 // Khớp WATERMARK_MAX_ITEMS_PER_REQUEST (backend, tối đa 20) — lô nhỏ hơn để thanh tiến độ mượt.
 const BATCH_SIZE = 5;
@@ -82,6 +85,11 @@ export function WatermarkModal({ files, storageProviderId, onClose, onDone }: Pr
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [results, setResults] = useState<WatermarkItemResult[] | null>(null);
 
+  // Mẫu watermark đã lưu (GET/PUT /media/watermark-config) + hộp thoại tạo watermark chữ.
+  const [config, setConfig] = useState<WatermarkConfig | null>(null);
+  const [savingPreset, setSavingPreset] = useState(false);
+  const [textDialogOpen, setTextDialogOpen] = useState(false);
+
   const eligible = useMemo(() => files.filter((f) => isWatermarkable(f.mimeType)), [files]);
   const ineligibleCount = files.length - eligible.length;
   const previewFile = eligible[clamp(previewIndex, 0, Math.max(eligible.length - 1, 0))];
@@ -100,17 +108,67 @@ export function WatermarkModal({ files, storageProviderId, onClose, onDone }: Pr
   }, []);
 
   useEffect(() => {
+    apiFetch<WatermarkConfig>("/media/watermark-config")
+      .then(setConfig)
+      .catch(() => setConfig(null));
+  }, []);
+
+  function applyPreset(preset: WatermarkPreset) {
+    setWatermarkId(preset.watermarkId);
+    setLayout({ x: preset.x, y: preset.y, scale: preset.scale, opacity: preset.opacity, margin: preset.margin });
+  }
+
+  // Mẫu đang khớp đúng watermark + bộ thông số hiện tại (để dropdown hiện đúng tên mẫu đang dùng).
+  const matchingPreset =
+    config?.presets.find(
+      (p) =>
+        p.watermarkId === watermarkId &&
+        Math.abs(p.x - layout.x) < 1e-6 &&
+        Math.abs(p.y - layout.y) < 1e-6 &&
+        Math.abs(p.scale - layout.scale) < 1e-6 &&
+        Math.abs(p.opacity - layout.opacity) < 1e-6 &&
+        Math.abs(p.margin - layout.margin) < 1e-6,
+    ) ?? null;
+
+  async function handleSavePreset() {
+    if (!config || !watermarkId) return;
+    const name = window.prompt("Tên mẫu watermark:", matchingPreset?.name ?? "");
+    if (!name?.trim()) return;
+    const preset: WatermarkPreset = {
+      id: `p${Date.now().toString(36)}`,
+      name: name.trim().slice(0, 60),
+      watermarkId,
+      ...layout,
+    };
+    setSavingPreset(true);
+    setError(null);
+    try {
+      const saved = await apiFetch<WatermarkConfig>("/media/watermark-config", {
+        method: "PUT",
+        body: JSON.stringify({ ...config, presets: [...config.presets, preset] }),
+      });
+      setConfig(saved);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Lưu mẫu thất bại");
+    } finally {
+      setSavingPreset(false);
+    }
+  }
+
+  useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ layout, watermarkId, mode }));
   }, [layout, watermarkId, mode]);
 
   // Esc đóng modal (trừ lúc đang chạy — tránh người dùng tưởng đã huỷ trong khi server vẫn xử lý).
   useEffect(() => {
+    // Hộp thoại watermark chữ đang mở thì Esc chỉ để đóng nó (tự xử lý), không đóng cả modal này.
+    if (textDialogOpen) return;
     function handleKey(e: KeyboardEvent) {
       if (e.key === "Escape" && !running) onClose();
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [running, onClose]);
+  }, [running, onClose, textDialogOpen]);
 
   async function handleUploadWatermark(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -321,9 +379,50 @@ export function WatermarkModal({ files, storageProviderId, onClose, onDone }: Pr
 
           {/* ── Bảng tuỳ chọn ── */}
           <div className="flex w-full flex-col gap-4 lg:w-80">
+            {config && (
+              <section className="flex flex-col gap-2">
+                <h3 className="text-sm font-medium text-zinc-800">Mẫu đã lưu</h3>
+                <div className="flex gap-2">
+                  <select
+                    value={matchingPreset?.id ?? ""}
+                    onChange={(e) => {
+                      const preset = config.presets.find((p) => p.id === e.target.value);
+                      if (preset) applyPreset(preset);
+                    }}
+                    disabled={running || config.presets.length === 0}
+                    className="min-w-0 flex-1 rounded-md border border-zinc-300 px-2 py-1.5 text-sm disabled:opacity-50"
+                  >
+                    <option value="">{config.presets.length ? "— Chọn mẫu —" : "Chưa có mẫu nào"}</option>
+                    {config.presets.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleSavePreset}
+                    disabled={running || savingPreset || !watermarkId || Boolean(matchingPreset)}
+                    title={matchingPreset ? "Cấu hình hiện tại đã là mẫu này" : "Lưu watermark + vị trí hiện tại thành mẫu"}
+                    className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+                  >
+                    {savingPreset ? "Đang lưu..." : "Lưu thành mẫu"}
+                  </button>
+                </div>
+              </section>
+            )}
+
             <section className="flex flex-col gap-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-medium text-zinc-800">Ảnh watermark</h3>
+                <button
+                  type="button"
+                  onClick={() => setTextDialogOpen(true)}
+                  disabled={running}
+                  className="ml-auto rounded-md border border-zinc-300 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-40"
+                >
+                  ✎ Chữ
+                </button>
                 <label className="cursor-pointer rounded-md border border-zinc-300 px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
                   {uploadingWm ? "Đang tải..." : "＋ Tải lên"}
                   <input
@@ -512,6 +611,16 @@ export function WatermarkModal({ files, storageProviderId, onClose, onDone }: Pr
           </button>
         </div>
       </div>
+      {textDialogOpen && (
+        <TextWatermarkDialog
+          onClose={() => setTextDialogOpen(false)}
+          onCreated={(asset) => {
+            setWatermarks((prev) => [asset, ...prev]);
+            setWatermarkId(asset.id);
+            setTextDialogOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

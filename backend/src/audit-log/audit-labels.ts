@@ -21,6 +21,7 @@ export const AUDIT_ROUTE_LABELS: Record<string, string> = {
   'MediaController.uploadWatermark': 'Tải ảnh watermark lên Thư viện Media',
   'MediaController.removeWatermark': 'Xoá ảnh watermark',
   'MediaController.applyWatermark': 'Chèn watermark vào ảnh Thư viện Media',
+  'MediaController.updateWatermarkConfig': 'Cập nhật mẫu / tự chèn watermark',
   'ContentImportController.fromDocx': 'Nhập tài liệu Word vào bài viết',
   'ContentImportController.fromHtml': 'Nhập HTML vào bài viết',
   'ContentImportController.fromPdf': 'Nhập PDF vào bài viết',

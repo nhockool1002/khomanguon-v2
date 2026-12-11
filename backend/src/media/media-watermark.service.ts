@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import { basename, dirname, join, normalize, sep } from 'path';
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -22,13 +23,12 @@ import {
   type WatermarkLayout,
 } from './watermark.util';
 import type { ApplyWatermarkDto } from './dto/apply-watermark.dto';
+import {
+  WATERMARK_ID_PATTERN,
+  WATERMARK_ROOT,
+  WatermarkConfigService,
+} from './watermark-config.service';
 
-// Ảnh watermark lưu ở uploads/watermarks — CỐ Ý nằm ngoài uploads/posts (MEDIA_ROOT) để không lẫn
-// vào lưới Thư viện Media, nhưng vẫn trong /uploads để được phục vụ tĩnh (xem trước trên admin).
-// Luôn lưu local kể cả khi đang thao tác tab R2/S3: watermark là "công cụ" của admin, không phải
-// nội dung công khai, và chỉ backend cần đọc nó lúc xử lý.
-export const WATERMARK_ROOT = join(UPLOAD_ROOT, 'watermarks');
-const WATERMARK_ID_PATTERN = /^[0-9a-f-]{36}\.png$/;
 // Giới hạn cạnh dài của ảnh watermark lưu trữ — đủ nét cho ảnh 1920px (pipeline upload Media resize
 // về tối đa 1920px), tránh giữ file PNG khổng lồ chỉ để thu nhỏ lại mỗi lần chạy.
 const WATERMARK_MAX_EDGE = 2000;
@@ -58,6 +58,7 @@ export class MediaWatermarkService {
     private readonly prisma: PrismaService,
     private readonly r2Client: R2ClientService,
     private readonly mediaService: MediaService,
+    private readonly watermarkConfig: WatermarkConfigService,
   ) {}
 
   // ───────────────────────── Quản lý ảnh watermark ─────────────────────────
@@ -127,20 +128,13 @@ export class MediaWatermarkService {
     if (!WATERMARK_ID_PATTERN.test(id)) {
       throw new NotFoundException('Watermark không hợp lệ');
     }
-    await fs.rm(join(WATERMARK_ROOT, id), { force: true });
-  }
-
-  private async readWatermark(id: string): Promise<Buffer> {
-    if (!WATERMARK_ID_PATTERN.test(id)) {
-      throw new NotFoundException('Watermark không hợp lệ');
-    }
-    try {
-      return await fs.readFile(join(WATERMARK_ROOT, id));
-    } catch {
-      throw new NotFoundException(
-        'Không tìm thấy ảnh watermark — có thể đã bị xoá',
+    const usedBy = await this.watermarkConfig.presetsUsingWatermark(id);
+    if (usedBy.length > 0) {
+      throw new ConflictException(
+        `Ảnh watermark đang được dùng bởi mẫu: ${usedBy.map((p) => p.name).join(', ')} — xoá mẫu trước`,
       );
     }
+    await fs.rm(join(WATERMARK_ROOT, id), { force: true });
   }
 
   // ───────────────────────── Chèn watermark hàng loạt ─────────────────────────
@@ -152,7 +146,7 @@ export class MediaWatermarkService {
     dto: ApplyWatermarkDto,
     uploadedById: string,
   ): Promise<{ results: WatermarkItemResult[] }> {
-    const watermark = await this.readWatermark(dto.watermarkId);
+    const watermark = await this.watermarkConfig.readWatermark(dto.watermarkId);
     const layout: WatermarkLayout = {
       x: dto.x,
       y: dto.y,
