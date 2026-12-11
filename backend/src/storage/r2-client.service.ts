@@ -20,7 +20,10 @@ const DEFAULT_EXPIRES_SECONDS = 60 * 10; // 10 phút — đủ để bắt đầ
 // chỉ cần trình duyệt BẮT ĐẦU gửi request trước khi hết hạn (S3/R2 chỉ kiểm chữ ký lúc nhận header
 // đầu, không phải lúc nhận xong toàn bộ body), 30 phút là dư sức kể cả hàng chờ dài.
 const UPLOAD_EXPIRES_SECONDS = 60 * 30;
-const LIST_MAX_KEYS = 1000; // giới hạn 1 trang S3 ListObjectsV2 — chưa làm phân trang continuation-token
+const LIST_MAX_KEYS = 1000; // tối đa 1 trang S3 ListObjectsV2 (giới hạn cứng của API) — listObjects() tự lặp ContinuationToken
+// Chặn vòng lặp vô hạn nếu provider trả IsTruncated sai (S3-compatible tự host đôi khi lỗi) —
+// 500 trang = 500.000 object, dư xa nhu cầu thật của 1 site.
+const LIST_MAX_PAGES = 500;
 
 export interface CloudObjectSummary {
   key: string; // đã bỏ uploadPrefix — khớp đúng định dạng DownloadLink.objectKey
@@ -195,21 +198,33 @@ export class R2ClientService {
     const basePrefix = provider.uploadPrefix ? `${provider.uploadPrefix}/` : '';
     const prefix = subPrefix ? `${basePrefix}${subPrefix}` : basePrefix;
 
-    const result = await client.send(
-      new ListObjectsV2Command({
-        Bucket: this.requireBucket(provider),
-        Prefix: prefix || undefined,
-        MaxKeys: LIST_MAX_KEYS,
-      }),
-    );
-
-    return (result.Contents ?? [])
-      .filter((obj) => obj.Key && !obj.Key.endsWith('/')) // bỏ "thư mục ảo" (key kết thúc bằng /)
-      .map((obj) => ({
-        key: this.fromPrefixedKey(provider, obj.Key!),
-        sizeBytes: obj.Size ?? 0,
-        lastModified: obj.LastModified ?? null,
-      }));
+    // ListObjectsV2 trả tối đa 1000 object/lần — PHẢI lặp theo ContinuationToken mới thấy đủ. Trước
+    // đây chỉ gọi 1 lần nên bucket quá 1000 ảnh thì Thư viện Media/Quản lý File Cloud mất hẳn phần còn
+    // lại (kể cả không tìm kiếm ra được).
+    const bucket = this.requireBucket(provider);
+    const summaries: CloudObjectSummary[] = [];
+    let continuationToken: string | undefined;
+    for (let page = 0; page < LIST_MAX_PAGES; page++) {
+      const result = await client.send(
+        new ListObjectsV2Command({
+          Bucket: bucket,
+          Prefix: prefix || undefined,
+          MaxKeys: LIST_MAX_KEYS,
+          ContinuationToken: continuationToken,
+        }),
+      );
+      for (const obj of result.Contents ?? []) {
+        if (!obj.Key || obj.Key.endsWith('/')) continue; // bỏ "thư mục ảo" (key kết thúc bằng /)
+        summaries.push({
+          key: this.fromPrefixedKey(provider, obj.Key),
+          sizeBytes: obj.Size ?? 0,
+          lastModified: obj.LastModified ?? null,
+        });
+      }
+      if (!result.IsTruncated || !result.NextContinuationToken) break;
+      continuationToken = result.NextContinuationToken;
+    }
+    return summaries;
   }
 
   // Lấy dung lượng thật của đúng 1 object (HEAD, không cần liệt kê cả bucket như listObjects) —

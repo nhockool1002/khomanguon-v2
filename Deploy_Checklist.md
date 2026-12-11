@@ -203,6 +203,25 @@ Luồng riêng, không đụng SePay (module `backend/src/intl-topup`, bảng `i
 
 ---
 
+## Bổ sung: bật Sentry (theo dõi lỗi frontend + backend)
+
+Code đã tích hợp sẵn (`backend/src/instrument.ts`, `frontend/src/instrumentation*.ts`). Chưa đặt DSN thì Sentry tắt hoàn toàn, không ảnh hưởng gì. Cấu hình đã **tắt thu body request, cookie, query string và thông tin user** nên mật khẩu và token không bị gửi lên Sentry.
+
+1. Tạo tài khoản sentry.io (gói Developer miễn phí), tạo 2 project: **NestJS** (backend) và **Next.js** (frontend). Copy DSN của từng project.
+2. Backend (aaPanel): thêm vào `.env.production`:
+   ```
+   SENTRY_DSN=<DSN project NestJS>
+   SENTRY_ENVIRONMENT=production
+   SENTRY_TRACES_SAMPLE_RATE=0
+   ```
+   Restart backend (như mục 5).
+3. Frontend (Vercel → Settings → Environment Variables), rồi Redeploy:
+   - `NEXT_PUBLIC_SENTRY_DSN` = DSN project Next.js
+   - `NEXT_PUBLIC_SENTRY_ENVIRONMENT` = `production`
+   - (tuỳ chọn, để stack trace đọc được thay vì code đã minify) `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN`. Token tạo ở Sentry → Settings → Auth Tokens, là **bí mật**, không thêm tiền tố `NEXT_PUBLIC_`.
+4. Kiểm tra: Sentry → Issues sẽ hiện lỗi đầu tiên khi có lỗi 5xx ở backend hoặc lỗi JS ở trình duyệt. Lỗi 4xx (validate, 401/403/404) cố ý **không** gửi.
+5. Nên bật Alert (Sentry → Alerts → "A new issue is created") gửi email để biết lỗi ngay.
+
 ## 7. Muốn tôi hỗ trợ trực tiếp?
 
 Tôi không có sẵn quyền truy cập Vercel/VPS của bạn nên không tự chạy được các bước cần SSH/UI. Nếu muốn tôi hỗ trợ trực tiếp:

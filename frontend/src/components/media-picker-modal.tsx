@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { apiFetch, ApiError } from "@/lib/api";
 import { toAbsoluteUploadUrl } from "@/lib/upload";
 import { LOCAL_SOURCE, useMediaStorageTargets } from "@/lib/use-media-storage-targets";
-import type { MediaFile, MediaFileListResponse } from "@/lib/types";
+import type { MediaFile, MediaFileListResponse, WatermarkAutoStatus } from "@/lib/types";
 import { ErrorBanner } from "@/components/ui";
 import { useAuth } from "@/context/auth-context";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -43,6 +43,16 @@ export function MediaPickerModal({
   const { targets, activeSource, setActiveSource } = useMediaStorageTargets();
   const { user } = useAuth();
   const canDelete = user?.permissionKeys?.includes(PERMISSIONS.MEDIA_MANAGE) ?? false;
+  // Trạng thái "tự chèn watermark" (Cài đặt watermark ở Thư viện Media) — báo cho tác giả biết ảnh tải
+  // lên ở đây sẽ được chèn watermark, kèm tuỳ chọn bỏ qua cho lần tải này.
+  const [autoWm, setAutoWm] = useState<WatermarkAutoStatus | null>(null);
+  const [skipWatermark, setSkipWatermark] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    apiFetch<WatermarkAutoStatus>("/media/watermark-auto")
+      .then(setAutoWm)
+      .catch(() => setAutoWm(null));
+  }, [open]);
 
   const loadFiles = useCallback(() => {
     setFetching(true);
@@ -127,6 +137,7 @@ export function MediaPickerModal({
         const formData = new FormData();
         formData.append("file", file);
         if (activeSource !== LOCAL_SOURCE) formData.append("storageProviderId", activeSource);
+        if (skipWatermark) formData.append("skipWatermark", "1");
         await apiFetch("/media", { method: "POST", body: formData });
       }
       setPage(1);
@@ -204,6 +215,15 @@ export function MediaPickerModal({
             <p className="text-xs text-zinc-500">
               {multiple ? "Chọn 1 hoặc nhiều ảnh để chèn." : "Chọn 1 ảnh."}
             </p>
+            {autoWm?.enabled && (
+              <label className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
+                <span className="rounded bg-[#1d3557]/10 px-1.5 py-0.5 text-[#1d3557]">
+                  Ảnh tải lên tự chèn watermark: {autoWm.presetName}
+                </span>
+                <input type="checkbox" checked={skipWatermark} onChange={(e) => setSkipWatermark(e.target.checked)} />
+                Không chèn lần này
+              </label>
+            )}
           </div>
           <div className="flex items-center gap-2">
             <label className="w-fit cursor-pointer rounded-md bg-[#1d3557] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#16294a]">

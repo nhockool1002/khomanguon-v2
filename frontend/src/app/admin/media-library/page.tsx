@@ -8,8 +8,18 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { formatFileSize } from "@/lib/format";
 import { toAbsoluteUploadUrl as absoluteUrl } from "@/lib/upload";
 import { LOCAL_SOURCE, useMediaStorageTargets } from "@/lib/use-media-storage-targets";
-import type { MediaFile, MediaFileListResponse, WatermarkItemResult, WatermarkMode } from "@/lib/types";
+import type {
+  MediaFile,
+  MediaFileListResponse,
+  MediaFilterOptions,
+  MediaUsage,
+  WatermarkAutoStatus,
+  WatermarkItemResult,
+  WatermarkMode,
+} from "@/lib/types";
 import { WatermarkModal } from "@/components/watermark-modal";
+import { WatermarkSettingsModal } from "@/components/watermark-settings-modal";
+import { MediaCleanupModal } from "@/components/media-cleanup-modal";
 import { isWatermarkable } from "@/lib/watermark-layout";
 import { ErrorBanner, SuccessBanner } from "@/components/ui";
 import { ForbiddenPage } from "@/components/forbidden-page";
@@ -41,6 +51,59 @@ export default function MediaLibraryPage() {
   // Ảnh /uploads cache "1y, immutable" — sau khi GHI ĐÈ watermark, URL không đổi nên phải thêm
   // ?v= để trình duyệt admin tải lại ảnh mới thay vì hiện bản cache cũ.
   const [cacheBust, setCacheBust] = useState(0);
+  // "Tự chèn watermark khi tải lên" (Cài đặt watermark) — hiện trạng thái cạnh nút tải lên + cho bỏ
+  // qua riêng lần tải này.
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [autoWm, setAutoWm] = useState<WatermarkAutoStatus | null>(null);
+  const [skipWatermark, setSkipWatermark] = useState(false);
+  const loadAutoWm = useCallback(() => {
+    apiFetch<WatermarkAutoStatus>("/media/watermark-auto")
+      .then(setAutoWm)
+      .catch(() => setAutoWm(null));
+  }, []);
+  useEffect(() => {
+    loadAutoWm();
+  }, [loadAutoWm]);
+  // Lọc theo tháng / loại file / người tải (GET /media?month=&type=&uploadedById=).
+  const [filters, setFilters] = useState({ month: "", type: "", uploadedById: "" });
+  const [filterOptions, setFilterOptions] = useState<MediaFilterOptions | null>(null);
+  const [cleanupOpen, setCleanupOpen] = useState(false);
+  // "Đang dùng ở đâu" của ảnh đang mở chi tiết — gắn kèm path để biết dữ liệu thuộc ảnh nào.
+  const [usage, setUsage] = useState<{ path: string; data: MediaUsage | null } | null>(null);
+
+  const loadFilterOptions = useCallback(() => {
+    const query = new URLSearchParams();
+    if (activeSource !== LOCAL_SOURCE) query.set("storageProviderId", activeSource);
+    apiFetch<MediaFilterOptions>(`/media/filter-options?${query.toString()}`)
+      .then(setFilterOptions)
+      .catch(() => setFilterOptions(null));
+  }, [activeSource]);
+  useEffect(() => {
+    if (user) loadFilterOptions();
+  }, [user, loadFilterOptions]);
+
+  function setListQuery(query: URLSearchParams) {
+    if (q) query.set("q", q);
+    if (activeSource !== LOCAL_SOURCE) query.set("storageProviderId", activeSource);
+    if (filters.month) query.set("month", filters.month);
+    if (filters.type) query.set("type", filters.type);
+    if (filters.uploadedById) query.set("uploadedById", filters.uploadedById);
+  }
+
+  function updateFilter(key: keyof typeof filters, value: string) {
+    setFilters((f) => ({ ...f, [key]: value }));
+    setPage(1);
+  }
+
+  useEffect(() => {
+    if (!selected) return;
+    const path = selected.path;
+    apiFetch<MediaUsage>(`/media/usage?${new URLSearchParams({ path }).toString()}`)
+      .then((data) => setUsage({ path, data }))
+      .catch(() => setUsage({ path, data: null }));
+  }, [selected]);
+  const selectedUsage = selected && usage?.path === selected.path ? usage : null;
+
   const imgSrc = (file: MediaFile) => {
     const url = absoluteUrl(file.url);
     return cacheBust ? `${url}${url.includes("?") ? "&" : "?"}v=${cacheBust}` : url;
@@ -54,8 +117,7 @@ export default function MediaLibraryPage() {
     setFetching(true);
     setError(null);
     const query = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
-    if (q) query.set("q", q);
-    if (activeSource !== LOCAL_SOURCE) query.set("storageProviderId", activeSource);
+    setListQuery(query);
     apiFetch<MediaFileListResponse>(`/media?${query.toString()}`)
       .then((res) => {
         setItems(res.items);
@@ -63,18 +125,21 @@ export default function MediaLibraryPage() {
       })
       .catch((err) => setError(err instanceof ApiError ? err.message : "Có lỗi xảy ra"))
       .finally(() => setFetching(false));
-  }, [page, q, activeSource]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- setListQuery đọc đúng các deps dưới đây
+  }, [page, q, activeSource, filters]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- loadFiles đặt cờ loading đồng bộ trước khi gọi API, đúng chủ đích (giống tep-cloud/page.tsx)
     if (user) loadFiles();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, page, q, activeSource]);
+  }, [user, page, q, activeSource, filters]);
 
   function handleTabChange(source: string) {
     setActiveSource(source);
     setPage(1);
     setSelected(null);
+    // Tháng/người tải khác nhau giữa các nguồn — đổi tab thì bỏ lọc.
+    setFilters({ month: "", type: "", uploadedById: "" });
     // Lựa chọn gắn với 1 nguồn lưu trữ (path Local khác key Cloud) — đổi tab thì bỏ chọn.
     setPicked(new Map());
   }
@@ -108,6 +173,7 @@ export default function MediaLibraryPage() {
         const formData = new FormData();
         formData.append("file", file);
         if (activeSource !== LOCAL_SOURCE) formData.append("storageProviderId", activeSource);
+        if (skipWatermark) formData.append("skipWatermark", "1");
         await apiFetch("/media", { method: "POST", body: formData });
       }
       setMessage(`Đã tải lên ${files.length} tệp.`);
@@ -115,6 +181,7 @@ export default function MediaLibraryPage() {
       setQ("");
       setSearchInput("");
       loadFiles();
+      loadFilterOptions();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Tải lên thất bại");
     } finally {
@@ -123,7 +190,19 @@ export default function MediaLibraryPage() {
   }
 
   async function handleDelete(file: MediaFile) {
-    if (!confirm(`Xoá "${file.fileName}"? Không thể hoàn tác.`)) return;
+    // Kiểm tra ảnh đang được dùng ở đâu TRƯỚC khi hỏi xác nhận — xoá ảnh đang dùng làm vỡ ảnh trên site.
+    let used: MediaUsage | null = null;
+    try {
+      used = await apiFetch<MediaUsage>(`/media/usage?${new URLSearchParams({ path: file.path }).toString()}`);
+    } catch {
+      used = null;
+    }
+    const warning = used?.used
+      ? `⚠️ ẢNH ĐANG ĐƯỢC DÙNG — xoá sẽ làm vỡ ảnh ở:\n${describeUsage(used).map((l) => `• ${l}`).join("\n")}\n\n`
+      : used
+        ? ""
+        : "(Không kiểm tra được ảnh có đang được dùng hay không.)\n\n";
+    if (!confirm(`${warning}Xoá "${file.fileName}"? Không thể hoàn tác.`)) return;
     setError(null);
     try {
       const query = new URLSearchParams({ path: file.path });
@@ -131,6 +210,7 @@ export default function MediaLibraryPage() {
       await apiFetch(`/media?${query.toString()}`, { method: "DELETE" });
       if (selected?.path === file.path) setSelected(null);
       loadFiles();
+      loadFilterOptions();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Có lỗi xảy ra");
     }
@@ -161,8 +241,7 @@ export default function MediaLibraryPage() {
       const all: MediaFile[] = [];
       for (let p = 1; ; p++) {
         const query = new URLSearchParams({ page: String(p), limit: String(MAX_LIST_LIMIT) });
-        if (q) query.set("q", q);
-        if (activeSource !== LOCAL_SOURCE) query.set("storageProviderId", activeSource);
+        setListQuery(query);
         const res = await apiFetch<MediaFileListResponse>(`/media?${query.toString()}`);
         all.push(...res.items);
         if (res.items.length < MAX_LIST_LIMIT || all.length >= res.total) break;
@@ -219,7 +298,21 @@ export default function MediaLibraryPage() {
             Quản lý ảnh đã tải lên (uploads/posts/yyyy/mm/dd) — tương tự Media Library của WordPress.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSettingsOpen(true)}
+          className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+        >
+          ⚙ Cài đặt watermark
+        </button>
+        <button
+          type="button"
+          onClick={() => setCleanupOpen(true)}
+          className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+        >
+          🧹 Dọn ảnh không dùng
+        </button>
         <button
           type="button"
           onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
@@ -238,6 +331,15 @@ export default function MediaLibraryPage() {
             className="hidden"
           />
         </label>
+        {autoWm?.enabled && (
+          <label className="flex w-full items-center justify-end gap-1.5 text-xs text-zinc-500">
+            <span className="rounded bg-[#1d3557]/10 px-1.5 py-0.5 text-[#1d3557]">
+              Tự chèn watermark: {autoWm.presetName}
+            </span>
+            <input type="checkbox" checked={skipWatermark} onChange={(e) => setSkipWatermark(e.target.checked)} />
+            Không chèn cho lần tải này
+          </label>
+        )}
         </div>
       </div>
 
@@ -330,6 +432,63 @@ export default function MediaLibraryPage() {
           </button>
         )}
       </form>
+
+      {filterOptions && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <select
+            value={filters.month}
+            onChange={(e) => updateFilter("month", e.target.value)}
+            className="rounded-md border border-zinc-300 px-2 py-1.5"
+          >
+            <option value="">Mọi tháng</option>
+            {filterOptions.months.map((m) => (
+              <option key={m.value} value={m.value}>
+                Tháng {m.value.slice(5)}/{m.value.slice(0, 4)} ({m.count})
+              </option>
+            ))}
+          </select>
+          <select
+            value={filters.type}
+            onChange={(e) => updateFilter("type", e.target.value)}
+            className="rounded-md border border-zinc-300 px-2 py-1.5"
+          >
+            <option value="">Mọi loại file</option>
+            {filterOptions.types.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.value.toUpperCase()} ({t.count})
+              </option>
+            ))}
+          </select>
+          <select
+            value={filters.uploadedById}
+            onChange={(e) => updateFilter("uploadedById", e.target.value)}
+            className="rounded-md border border-zinc-300 px-2 py-1.5"
+          >
+            <option value="">Mọi người tải lên</option>
+            {filterOptions.uploaders.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.displayName} ({u.count})
+              </option>
+            ))}
+            {filterOptions.noUploaderCount > 0 && (
+              <option value="none">Không rõ người tải ({filterOptions.noUploaderCount})</option>
+            )}
+          </select>
+          {(filters.month || filters.type || filters.uploadedById) && (
+            <button
+              type="button"
+              onClick={() => {
+                setFilters({ month: "", type: "", uploadedById: "" });
+                setPage(1);
+              }}
+              className="rounded-md px-3 py-1.5 text-zinc-500 hover:bg-zinc-100"
+            >
+              Bỏ lọc
+            </button>
+          )}
+          <span className="text-zinc-400">{total.toLocaleString("vi-VN")} ảnh</span>
+        </div>
+      )}
 
       {fetching ? (
         <p className="px-4 py-10 text-center text-sm text-zinc-400">Đang tải...</p>
@@ -449,6 +608,30 @@ export default function MediaLibraryPage() {
                 )}
               </dl>
               <p className="break-all text-xs text-zinc-400">{selected.path}</p>
+              <div className="flex flex-col gap-1 rounded-md bg-zinc-50 p-2 text-xs">
+                <span className="font-medium text-zinc-700">Đang dùng ở</span>
+                {!selectedUsage ? (
+                  <span className="text-zinc-400">Đang kiểm tra...</span>
+                ) : !selectedUsage.data ? (
+                  <span className="text-zinc-400">Không kiểm tra được.</span>
+                ) : !selectedUsage.data.used ? (
+                  <span className="text-emerald-700">Không nơi nào dùng ảnh này.</span>
+                ) : (
+                  <ul className="flex max-h-32 flex-col gap-0.5 overflow-y-auto text-zinc-600">
+                    {selectedUsage.data.posts.map((p) => (
+                      <li key={p.id}>
+                        <a href={`/admin/posts/${p.id}`} className="text-[#1d3557] hover:underline">
+                          {p.title}
+                        </a>{" "}
+                        <span className="text-zinc-400">({p.status})</span>
+                      </li>
+                    ))}
+                    {describeUsage({ ...selectedUsage.data, posts: [] }).map((line) => (
+                      <li key={line}>{line}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
               {isWatermarkable(selected.mimeType) && (
                 <button
                   type="button"
@@ -479,6 +662,23 @@ export default function MediaLibraryPage() {
         </div>
       )}
 
+      {cleanupOpen && (
+        <MediaCleanupModal
+          storageProviderId={activeSource !== LOCAL_SOURCE ? activeSource : undefined}
+          onClose={() => setCleanupOpen(false)}
+          onDeleted={(count) => {
+            setMessage(`Đã dọn ${count} ảnh không dùng.`);
+            setPage(1);
+            loadFiles();
+            loadFilterOptions();
+          }}
+        />
+      )}
+
+      {settingsOpen && (
+        <WatermarkSettingsModal onClose={() => setSettingsOpen(false)} onSaved={loadAutoWm} />
+      )}
+
       {watermarkFiles && (
         <WatermarkModal
           files={watermarkFiles}
@@ -489,4 +689,17 @@ export default function MediaLibraryPage() {
       )}
     </div>
   );
+}
+
+// Mô tả nơi đang dùng ảnh (trừ bài viết — hiện riêng dạng link) cho modal chi tiết + hộp xác nhận xoá.
+function describeUsage(u: MediaUsage): string[] {
+  const lines: string[] = [];
+  if (u.posts.length) lines.push(`Bài viết: ${u.posts.map((p) => p.title).join(", ")}`);
+  if (u.sliders.length) lines.push(`Slider: ${u.sliders.map((s) => s.title).join(", ")}`);
+  if (u.widgets.length) lines.push(`Widget: ${u.widgets.map((w) => w.title || "(không tiêu đề)").join(", ")}`);
+  if (u.settings.length) lines.push(`Cài đặt: ${u.settings.join(", ")}`);
+  if (u.users.length) lines.push(`Avatar của: ${u.users.map((x) => x.displayName).join(", ")}`);
+  if (u.comments) lines.push(`${u.comments} bình luận`);
+  if (u.profileMessages) lines.push(`${u.profileMessages} lời nhắn hồ sơ`);
+  return lines;
 }

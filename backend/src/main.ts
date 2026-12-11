@@ -1,3 +1,6 @@
+// PHẢI là import đầu tiên — Sentry cần gắn instrumentation trước khi Nest/express được nạp
+// (xem instrument.ts). Không có SENTRY_DSN thì file này không làm gì.
+import './instrument';
 import { mkdirSync } from 'fs';
 import { join } from 'path';
 import { NestFactory } from '@nestjs/core';
