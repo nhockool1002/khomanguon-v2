@@ -210,6 +210,7 @@ export class MediaWatermarkService {
           buffer,
           mimetype,
         );
+        this.mediaService.invalidateCloudList(storageProviderId);
         await this.prisma.mediaFile.updateMany({
           where: { storageProviderId, fileName: basename(path) },
           data: { sizeBytes: buffer.length },
