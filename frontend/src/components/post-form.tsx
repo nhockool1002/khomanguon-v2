@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { apiFetch, ApiError } from "@/lib/api";
 import type { Category, PostDetail, PostStatus, Tag } from "@/lib/types";
 import { ErrorBanner, FormField, Skeleton, SuccessBanner } from "@/components/ui";
@@ -8,6 +8,7 @@ import { RichTextEditor } from "@/components/rich-text-editor";
 import { ImageUploadField } from "@/components/image-upload-field";
 import { SeoPanel } from "@/components/seo-panel";
 import { DownloadConfigPanel } from "@/components/download-config-panel";
+import { usePostAutosave } from "@/lib/use-post-autosave";
 
 const STATUS_LABEL: Record<PostStatus, string> = {
   DRAFT: "Nháp",
@@ -31,6 +32,9 @@ export interface PostFormValues {
   canonicalUrl: string;
   jsonLd: string;
 }
+
+// Các trường được tự lưu nháp (usePostAutosave) — không gồm status (đổi qua nút Lưu/Xuất bản).
+type DraftValues = Omit<PostFormValues, "status">;
 
 // Form CRUD bài viết dùng chung cho trang tạo mới và chỉnh sửa — WYSIWYG Tiptap + SEO panel (Phase 2.1).
 export function PostForm({
@@ -64,6 +68,52 @@ export function PostForm({
   const [saving, setSaving] = useState(false);
   const [tagInput, setTagInput] = useState("");
   const [creatingTag, setCreatingTag] = useState(false);
+
+  const draftValues: DraftValues = useMemo(
+    () => ({
+      title,
+      slug,
+      excerpt,
+      thumbnailUrl,
+      categoryId,
+      tagIds,
+      contentHtml,
+      metaTitle,
+      metaDescription,
+      ogImageUrl,
+      canonicalUrl,
+      jsonLd,
+    }),
+    [title, slug, excerpt, thumbnailUrl, categoryId, tagIds, contentHtml, metaTitle, metaDescription, ogImageUrl, canonicalUrl, jsonLd],
+  );
+  // Bản đang có trên server — lúc mở form, cập nhật lại sau mỗi lần lưu thành công.
+  const [baseline, setBaseline] = useState<DraftValues>(draftValues);
+  const autosave = usePostAutosave({ postId: initial?.id, values: draftValues, baseline });
+  // RichTextEditor chỉ đọc "value" lúc khởi tạo — đổi key để nạp lại nội dung khi khôi phục nháp.
+  const [editorKey, setEditorKey] = useState(0);
+
+  function restoreDraft() {
+    const v = autosave.acceptDraft();
+    if (!v) return;
+    setTitle(v.title);
+    setSlug(v.slug);
+    setExcerpt(v.excerpt);
+    setThumbnailUrl(v.thumbnailUrl);
+    setCategoryId(v.categoryId);
+    setTagIds(v.tagIds);
+    setContentHtml(v.contentHtml);
+    setMetaTitle(v.metaTitle);
+    setMetaDescription(v.metaDescription);
+    setOgImageUrl(v.ogImageUrl);
+    setCanonicalUrl(v.canonicalUrl);
+    setJsonLd(v.jsonLd);
+    setEditorKey((k) => k + 1);
+  }
+
+  const draftOlderThanServer =
+    autosave.pendingDraft && initial?.updatedAt
+      ? new Date(autosave.pendingDraft.savedAt) < new Date(initial.updatedAt)
+      : false;
 
   useEffect(() => {
     apiFetch<Category[]>("/categories").then(setCategories).catch(() => setCategories([]));
@@ -144,6 +194,8 @@ export function PostForm({
         jsonLd,
       });
       setStatus(targetStatus);
+      setBaseline(draftValues);
+      autosave.clearDraft();
       setMessage("Đã lưu bài viết.");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Có lỗi xảy ra");
@@ -156,6 +208,29 @@ export function PostForm({
     <div className="flex flex-col gap-4">
       <ErrorBanner message={error} />
       <SuccessBanner message={message} />
+      {autosave.pendingDraft && (
+        <div className="flex flex-wrap items-center gap-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <span className="flex-1">
+            Có bản nháp tự lưu lúc{" "}
+            <strong>{new Date(autosave.pendingDraft.savedAt).toLocaleString("vi-VN")}</strong> chưa được lưu lên máy chủ.
+            {draftOlderThanServer && " Lưu ý: bài trên máy chủ đã được cập nhật SAU thời điểm này."}
+          </span>
+          <button
+            type="button"
+            onClick={restoreDraft}
+            className="rounded-md bg-amber-600 px-3 py-1 text-xs font-medium text-white hover:bg-amber-700"
+          >
+            Khôi phục
+          </button>
+          <button
+            type="button"
+            onClick={autosave.discardDraft}
+            className="rounded-md px-3 py-1 text-xs text-amber-800 hover:bg-amber-100"
+          >
+            Bỏ bản nháp
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="flex flex-1 flex-col gap-4">
@@ -191,8 +266,15 @@ export function PostForm({
               minh qua test độc lập: click vào <div contenteditable> trong <label> bao 1 <input> luôn
               kích hoạt "focusin" sang input dù không click trực tiếp vào nó. */}
           <div className="flex flex-col gap-1.5 text-sm text-zinc-700">
-            Nội dung
-            <RichTextEditor value={contentHtml} onChange={setContentHtml} />
+            <span className="flex items-center justify-between">
+              Nội dung
+              {autosave.lastSavedAt && autosave.dirty && (
+                <span className="text-xs text-zinc-400">
+                  Đã tự lưu nháp trên máy lúc {autosave.lastSavedAt.toLocaleTimeString("vi-VN")}
+                </span>
+              )}
+            </span>
+            <RichTextEditor key={editorKey} value={contentHtml} onChange={setContentHtml} />
           </div>
         </div>
 
