@@ -18,6 +18,8 @@ import { MediaService } from './media.service';
 import { MediaWatermarkService } from './media-watermark.service';
 import { ApplyWatermarkDto } from './dto/apply-watermark.dto';
 import { UpdateWatermarkConfigDto } from './dto/update-watermark-config.dto';
+import { BulkDeleteMediaDto } from './dto/bulk-delete-media.dto';
+import { MediaUsageService } from './media-usage.service';
 import { WatermarkConfigService } from './watermark-config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -48,6 +50,7 @@ export class MediaController {
     private readonly mediaService: MediaService,
     private readonly watermarkService: MediaWatermarkService,
     private readonly watermarkConfig: WatermarkConfigService,
+    private readonly mediaUsage: MediaUsageService,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -64,13 +67,58 @@ export class MediaController {
     @Query('page') page?: string,
     @Query('limit') limit?: string,
     @Query('storageProviderId') storageProviderId?: string,
+    @Query('month') month?: string,
+    @Query('type') type?: string,
+    @Query('uploadedById') uploadedById?: string,
   ) {
     return this.mediaService.list({
       q,
       page: Number(page) || 1,
       limit: Number(limit) || 24,
       storageProviderId: storageProviderId || undefined,
+      month: month && /^\d{4}-\d{2}$/.test(month) ? month : undefined,
+      type: type || undefined,
+      uploadedById: uploadedById || undefined,
     });
+  }
+
+  // Giá trị cho các ô lọc tháng/loại/người tải ở Thư viện Media (kèm số lượng ảnh mỗi giá trị).
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.POST_CREATE)
+  @Get('filter-options')
+  filterOptions(@Query('storageProviderId') storageProviderId?: string) {
+    return this.mediaService.filterOptions(storageProviderId || undefined);
+  }
+
+  // Ảnh đang được dùng ở đâu (bài viết/slider/widget/cài đặt/avatar...) — hiện trước khi xoá.
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.MEDIA_MANAGE)
+  @Get('usage')
+  usage(@Query('path') path: string) {
+    if (!path) throw new BadRequestException('Thiếu path');
+    return this.mediaUsage.findUsage(path);
+  }
+
+  // Quét ảnh không còn nơi nào dùng và cũ hơn olderThanDays ngày (mặc định 7, tối thiểu 1).
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.MEDIA_MANAGE)
+  @Get('unused')
+  unused(
+    @Query('storageProviderId') storageProviderId?: string,
+    @Query('olderThanDays') olderThanDays?: string,
+  ) {
+    const days = Math.min(Math.max(Number(olderThanDays) || 7, 1), 3650);
+    return this.mediaUsage.scanUnused(storageProviderId || undefined, days);
+  }
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.MEDIA_MANAGE)
+  @Post('bulk-delete')
+  bulkDelete(@Body() dto: BulkDeleteMediaDto) {
+    return this.mediaUsage.bulkDelete(
+      dto.paths,
+      dto.storageProviderId || undefined,
+    );
   }
 
   // Danh sách nguồn khả dụng cho tab Local/R2/S3 (media-picker-modal.tsx, admin/media-library) —

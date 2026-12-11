@@ -26,8 +26,22 @@ export interface MediaFileEntry {
   sizeBytes: number;
   mimeType: string;
   createdAt: string;
-  uploadedBy: { displayName: string } | null;
+  uploadedBy: { id: string; displayName: string } | null;
 }
+
+// Bản đầy đủ dùng nội bộ (lọc/thống kê/dọn ảnh) — thêm khoá tháng để lọc theo tháng.
+export interface MediaEntryInternal extends MediaFileEntry {
+  // "yyyy-mm" — lấy từ đường dẫn posts/yyyy/mm/dd/... (đúng tháng tải lên kể cả khi file bị copy lại
+  // làm đổi mtime), không có thì theo ngày sửa file/object.
+  month: string;
+}
+
+export const MEDIA_TYPE_FILTERS: Record<string, string> = {
+  webp: 'image/webp',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+  gif: 'image/gif',
+};
 
 export interface ListMediaParams {
   q?: string;
@@ -35,6 +49,16 @@ export interface ListMediaParams {
   limit?: number;
   // Không truyền/rỗng = Local (hành vi gốc, quét đĩa). Có giá trị = id 1 StorageProvider R2/S3.
   storageProviderId?: string;
+  month?: string; // "yyyy-mm"
+  type?: string; // khoá của MEDIA_TYPE_FILTERS
+  // id người tải lên, hoặc "none" = ảnh không có bản ghi người tải (tải qua /uploads, avatar, ảnh cũ).
+  uploadedById?: string;
+}
+
+function monthOf(path: string, fallback: Date): string {
+  const m = /(?:^|\/)posts\/(\d{4})\/(\d{2})\//.exec(path);
+  if (m) return `${m[1]}-${m[2]}`;
+  return fallback.toISOString().slice(0, 7);
 }
 
 function toRelPath(absolutePath: string): string {
@@ -91,21 +115,84 @@ export class MediaService {
   async list(
     params: ListMediaParams,
   ): Promise<{ items: MediaFileEntry[]; total: number }> {
-    if (params.storageProviderId) {
-      return this.listCloud(params.storageProviderId, params);
-    }
-    return this.listLocal(params);
+    const all = await this.allEntries(params.storageProviderId);
+    const q = params.q?.trim().toLowerCase();
+    const mime = params.type ? MEDIA_TYPE_FILTERS[params.type] : undefined;
+    const filtered = all.filter(
+      (e) =>
+        (!q || e.fileName.toLowerCase().includes(q)) &&
+        (!params.month || e.month === params.month) &&
+        (!mime || e.mimeType === mime) &&
+        (!params.uploadedById ||
+          (params.uploadedById === 'none'
+            ? !e.uploadedBy
+            : e.uploadedBy?.id === params.uploadedById)),
+    );
+
+    const total = filtered.length;
+    const take = Math.min(Math.max(params.limit ?? 24, 1), 60);
+    const skip = (Math.max(params.page ?? 1, 1) - 1) * take;
+    const items = filtered
+      .slice(skip, skip + take)
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      .map(({ month, ...entry }) => entry);
+    return { items, total };
   }
 
-  private async listLocal(
-    params: ListMediaParams,
-  ): Promise<{ items: MediaFileEntry[]; total: number }> {
+  // Giá trị cho các ô lọc (tháng/loại/người tải) kèm số lượng — tính trên toàn bộ nguồn đang chọn.
+  async filterOptions(storageProviderId?: string): Promise<{
+    months: { value: string; count: number }[];
+    types: { value: string; count: number }[];
+    uploaders: { id: string; displayName: string; count: number }[];
+    noUploaderCount: number;
+  }> {
+    const all = await this.allEntries(storageProviderId);
+    const months = new Map<string, number>();
+    const types = new Map<string, number>();
+    const uploaders = new Map<string, { displayName: string; count: number }>();
+    let noUploaderCount = 0;
+    const typeByMime = new Map(
+      Object.entries(MEDIA_TYPE_FILTERS).map(([k, v]) => [v, k]),
+    );
+    for (const e of all) {
+      months.set(e.month, (months.get(e.month) ?? 0) + 1);
+      const type = typeByMime.get(e.mimeType);
+      if (type) types.set(type, (types.get(type) ?? 0) + 1);
+      if (e.uploadedBy) {
+        const cur = uploaders.get(e.uploadedBy.id);
+        uploaders.set(e.uploadedBy.id, {
+          displayName: e.uploadedBy.displayName,
+          count: (cur?.count ?? 0) + 1,
+        });
+      } else {
+        noUploaderCount++;
+      }
+    }
+    return {
+      months: [...months.entries()]
+        .sort((a, b) => b[0].localeCompare(a[0]))
+        .map(([value, count]) => ({ value, count })),
+      types: [...types.entries()].map(([value, count]) => ({ value, count })),
+      uploaders: [...uploaders.entries()]
+        .map(([id, u]) => ({ id, ...u }))
+        .sort((a, b) => b.count - a.count),
+      noUploaderCount,
+    };
+  }
+
+  // Toàn bộ ảnh của 1 nguồn (đã sắp mới nhất trước) — nền chung cho list/filterOptions/dọn ảnh.
+  async allEntries(storageProviderId?: string): Promise<MediaEntryInternal[]> {
+    return storageProviderId
+      ? this.allCloudEntries(storageProviderId)
+      : this.allLocalEntries();
+  }
+
+  private async allLocalEntries(): Promise<MediaEntryInternal[]> {
     const absolutePaths = await this.walk(MEDIA_ROOT);
     const relPaths = absolutePaths.map(toRelPath);
 
-    // Lấy trước metadata DB (originalName/uploadedBy) cho TOÀN BỘ file tìm thấy trên đĩa (không
-    // chỉ 1 trang) — cần thiết vì bộ lọc q phải so khớp theo tên hiển thị (originalName khi có),
-    // không phải tên file UUID vật lý, nếu không search sẽ không tìm ra file có tên gốc dễ đọc.
+    // Metadata DB (originalName/uploadedBy) cho TOÀN BỘ file — cần để lọc/tìm theo tên hiển thị và
+    // người tải, không chỉ cho 1 trang.
     const allUrls = relPaths.map((p) => `/uploads/${p}`);
     const dbRows = allUrls.length
       ? await this.prisma.mediaFile.findMany({
@@ -113,35 +200,21 @@ export class MediaService {
           select: {
             url: true,
             originalName: true,
-            uploadedBy: { select: { displayName: true } },
+            uploadedBy: { select: { id: true, displayName: true } },
           },
         })
       : [];
     const dbByUrl = new Map(dbRows.map((r) => [r.url, r]));
 
-    const q = params.q?.trim().toLowerCase();
-    const filtered = q
-      ? relPaths.filter((p) => {
-          const displayName =
-            dbByUrl.get(`/uploads/${p}`)?.originalName ?? basename(p);
-          return displayName.toLowerCase().includes(q);
-        })
-      : relPaths;
-
     const withStats = await Promise.all(
-      filtered.map(async (relPath) => ({
+      relPaths.map(async (relPath) => ({
         relPath,
         stat: await fs.stat(join(UPLOAD_ROOT, relPath)),
       })),
     );
     withStats.sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs);
 
-    const total = withStats.length;
-    const take = Math.min(Math.max(params.limit ?? 24, 1), 60);
-    const skip = (Math.max(params.page ?? 1, 1) - 1) * take;
-    const page = withStats.slice(skip, skip + take);
-
-    const items: MediaFileEntry[] = page.map(({ relPath, stat }) => {
+    return withStats.map(({ relPath, stat }) => {
       const url = `/uploads/${relPath}`;
       const dbRow = dbByUrl.get(url);
       return {
@@ -152,16 +225,14 @@ export class MediaService {
         mimeType: guessImageMimeType(relPath),
         createdAt: stat.mtime.toISOString(),
         uploadedBy: dbRow?.uploadedBy ?? null,
+        month: monthOf(relPath, stat.mtime),
       };
     });
-
-    return { items, total };
   }
 
-  private async listCloud(
+  private async allCloudEntries(
     storageProviderId: string,
-    params: ListMediaParams,
-  ): Promise<{ items: MediaFileEntry[]; total: number }> {
+  ): Promise<MediaEntryInternal[]> {
     const provider = await this.prisma.storageProvider.findUnique({
       where: { id: storageProviderId },
       select: { publicBaseUrl: true },
@@ -173,7 +244,7 @@ export class MediaService {
     }
     const publicBase = provider.publicBaseUrl.replace(/\/+$/, '');
 
-    const objects = await this.listCloudObjectsCached(storageProviderId);
+    const objects = [...(await this.listCloudObjectsCached(storageProviderId))];
 
     const fileNames = objects.map((o) => basename(o.key));
     const dbRows = fileNames.length
@@ -182,46 +253,32 @@ export class MediaService {
           select: {
             fileName: true,
             originalName: true,
-            uploadedBy: { select: { displayName: true } },
+            uploadedBy: { select: { id: true, displayName: true } },
           },
         })
       : [];
     const dbByFileName = new Map(dbRows.map((r) => [r.fileName, r]));
 
-    const q = params.q?.trim().toLowerCase();
-    const filtered = q
-      ? objects.filter((o) => {
-          const displayName =
-            dbByFileName.get(basename(o.key))?.originalName ?? basename(o.key);
-          return displayName.toLowerCase().includes(q);
-        })
-      : objects;
-
-    filtered.sort(
+    objects.sort(
       (a, b) =>
         (b.lastModified?.getTime() ?? 0) - (a.lastModified?.getTime() ?? 0),
     );
 
-    const total = filtered.length;
-    const take = Math.min(Math.max(params.limit ?? 24, 1), 60);
-    const skip = (Math.max(params.page ?? 1, 1) - 1) * take;
-    const page = filtered.slice(skip, skip + take);
-
-    const items: MediaFileEntry[] = page.map((obj) => {
+    return objects.map((obj) => {
       const fileName = basename(obj.key);
       const dbRow = dbByFileName.get(fileName);
+      const modified = obj.lastModified ?? new Date();
       return {
         path: obj.key,
         url: `${publicBase}/${obj.key}`,
         fileName: dbRow?.originalName ?? fileName,
         sizeBytes: obj.sizeBytes,
         mimeType: guessImageMimeType(obj.key),
-        createdAt: (obj.lastModified ?? new Date()).toISOString(),
+        createdAt: modified.toISOString(),
         uploadedBy: dbRow?.uploadedBy ?? null,
+        month: monthOf(obj.key, modified),
       };
     });
-
-    return { items, total };
   }
 
   private async listCloudObjectsCached(

@@ -702,12 +702,45 @@ export interface MediaFile {
   mimeType: string;
   sizeBytes: number;
   createdAt: string;
-  uploadedBy: { displayName: string } | null;
+  uploadedBy: { id?: string; displayName: string } | null;
 }
 
 export interface MediaFileListResponse {
   items: MediaFile[];
   total: number;
+}
+
+// GET /media/filter-options — giá trị cho ô lọc tháng/loại/người tải (kèm số ảnh).
+export interface MediaFilterOptions {
+  months: { value: string; count: number }[];
+  types: { value: string; count: number }[];
+  uploaders: { id: string; displayName: string; count: number }[];
+  noUploaderCount: number;
+}
+
+// GET /media/usage — ảnh đang được dùng ở đâu.
+export interface MediaUsage {
+  used: boolean;
+  posts: { id: string; title: string; slug: string; status: string }[];
+  sliders: { id: string; title: string }[];
+  widgets: { id: string; title: string }[];
+  settings: string[];
+  users: { id: string; displayName: string }[];
+  comments: number;
+  profileMessages: number;
+}
+
+// GET /media/unused — kết quả quét ảnh không dùng.
+export interface MediaUnusedScan {
+  items: MediaFile[];
+  totalBytes: number;
+  scanned: number;
+}
+
+export interface MediaBulkDeleteResult {
+  deleted: string[];
+  skippedInUse: string[];
+  failed: string[];
 }
 
 // Ảnh watermark đã tải lên (GET /media/watermarks) — lưu ở uploads/watermarks, luôn là PNG.

@@ -18,6 +18,7 @@ export const AUDIT_ROUTE_LABELS: Record<string, string> = {
   'UploadsController.upload': 'Tải ảnh lên (bài viết)',
   'MediaController.upload': 'Tải file lên Thư viện Media',
   'MediaController.remove': 'Xoá file Thư viện Media',
+  'MediaController.bulkDelete': 'Dọn ảnh không dùng ở Thư viện Media',
   'MediaController.uploadWatermark': 'Tải ảnh watermark lên Thư viện Media',
   'MediaController.removeWatermark': 'Xoá ảnh watermark',
   'MediaController.applyWatermark': 'Chèn watermark vào ảnh Thư viện Media',
