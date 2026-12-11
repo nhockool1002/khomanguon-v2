@@ -11,6 +11,7 @@ import {
 } from '../common/dated-upload.util';
 import { resizeToWebpBuffer } from '../common/image-pipeline.util';
 import { guessImageMimeType } from '../common/mime-by-ext.util';
+import { WatermarkConfigService } from './watermark-config.service';
 
 export interface MediaFileEntry {
   // Local: đường dẫn tương đối (từ /uploads). Cloud: object key thật trên bucket (luôn bắt đầu
@@ -49,6 +50,7 @@ export class MediaService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly r2Client: R2ClientService,
+    private readonly watermarkConfig: WatermarkConfigService,
   ) {}
 
   private async walk(dir: string): Promise<string[]> {
@@ -265,11 +267,17 @@ export class MediaService {
     originalName: string;
     uploadedById: string;
     storageProviderId?: string;
-  }): Promise<{ url: string }> {
-    const { buffer, mimetype, ext } = await resizeToWebpBuffer(
-      params.buffer,
-      params.mimetype,
-    );
+    // Bỏ qua "tự chèn watermark" (Cài đặt watermark) cho riêng lần tải này — vd admin tải lên ảnh
+    // logo/ảnh minh hoạ không muốn có watermark.
+    skipAutoWatermark?: boolean;
+  }): Promise<{ url: string; watermarked: boolean }> {
+    const resized = await resizeToWebpBuffer(params.buffer, params.mimetype);
+    const { mimetype, ext } = resized;
+    // Sau resize (watermark tính theo kích thước ảnh CUỐI CÙNG) — định dạng giữ nguyên nên
+    // mimetype/ext không đổi.
+    const { buffer, applied: watermarked } = params.skipAutoWatermark
+      ? { buffer: resized.buffer, applied: false }
+      : await this.watermarkConfig.autoWatermark(resized.buffer, mimetype);
     const key = buildDatedKey(ext || '.bin');
 
     if (params.storageProviderId) {
@@ -285,7 +293,7 @@ export class MediaService {
       await fs.writeFile(dest, buffer);
     }
 
-    return this.record({
+    const { url } = await this.record({
       key,
       originalName: params.originalName,
       mimeType: mimetype,
@@ -293,6 +301,7 @@ export class MediaService {
       uploadedById: params.uploadedById,
       storageProviderId: params.storageProviderId,
     });
+    return { url, watermarked };
   }
 
   // Pass-through mỏng cho controller (giữ nguyên chỗ duy nhất gọi R2ClientService trong module này

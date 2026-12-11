@@ -8,8 +8,15 @@ import { PERMISSIONS } from "@/lib/permissions";
 import { formatFileSize } from "@/lib/format";
 import { toAbsoluteUploadUrl as absoluteUrl } from "@/lib/upload";
 import { LOCAL_SOURCE, useMediaStorageTargets } from "@/lib/use-media-storage-targets";
-import type { MediaFile, MediaFileListResponse, WatermarkItemResult, WatermarkMode } from "@/lib/types";
+import type {
+  MediaFile,
+  MediaFileListResponse,
+  WatermarkAutoStatus,
+  WatermarkItemResult,
+  WatermarkMode,
+} from "@/lib/types";
 import { WatermarkModal } from "@/components/watermark-modal";
+import { WatermarkSettingsModal } from "@/components/watermark-settings-modal";
 import { isWatermarkable } from "@/lib/watermark-layout";
 import { ErrorBanner, SuccessBanner } from "@/components/ui";
 import { ForbiddenPage } from "@/components/forbidden-page";
@@ -41,6 +48,19 @@ export default function MediaLibraryPage() {
   // Ảnh /uploads cache "1y, immutable" — sau khi GHI ĐÈ watermark, URL không đổi nên phải thêm
   // ?v= để trình duyệt admin tải lại ảnh mới thay vì hiện bản cache cũ.
   const [cacheBust, setCacheBust] = useState(0);
+  // "Tự chèn watermark khi tải lên" (Cài đặt watermark) — hiện trạng thái cạnh nút tải lên + cho bỏ
+  // qua riêng lần tải này.
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [autoWm, setAutoWm] = useState<WatermarkAutoStatus | null>(null);
+  const [skipWatermark, setSkipWatermark] = useState(false);
+  const loadAutoWm = useCallback(() => {
+    apiFetch<WatermarkAutoStatus>("/media/watermark-auto")
+      .then(setAutoWm)
+      .catch(() => setAutoWm(null));
+  }, []);
+  useEffect(() => {
+    loadAutoWm();
+  }, [loadAutoWm]);
   const imgSrc = (file: MediaFile) => {
     const url = absoluteUrl(file.url);
     return cacheBust ? `${url}${url.includes("?") ? "&" : "?"}v=${cacheBust}` : url;
@@ -108,6 +128,7 @@ export default function MediaLibraryPage() {
         const formData = new FormData();
         formData.append("file", file);
         if (activeSource !== LOCAL_SOURCE) formData.append("storageProviderId", activeSource);
+        if (skipWatermark) formData.append("skipWatermark", "1");
         await apiFetch("/media", { method: "POST", body: formData });
       }
       setMessage(`Đã tải lên ${files.length} tệp.`);
@@ -219,7 +240,14 @@ export default function MediaLibraryPage() {
             Quản lý ảnh đã tải lên (uploads/posts/yyyy/mm/dd) — tương tự Media Library của WordPress.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setSettingsOpen(true)}
+          className="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+        >
+          ⚙ Cài đặt watermark
+        </button>
         <button
           type="button"
           onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
@@ -238,6 +266,15 @@ export default function MediaLibraryPage() {
             className="hidden"
           />
         </label>
+        {autoWm?.enabled && (
+          <label className="flex w-full items-center justify-end gap-1.5 text-xs text-zinc-500">
+            <span className="rounded bg-[#1d3557]/10 px-1.5 py-0.5 text-[#1d3557]">
+              Tự chèn watermark: {autoWm.presetName}
+            </span>
+            <input type="checkbox" checked={skipWatermark} onChange={(e) => setSkipWatermark(e.target.checked)} />
+            Không chèn cho lần tải này
+          </label>
+        )}
         </div>
       </div>
 
@@ -477,6 +514,10 @@ export default function MediaLibraryPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {settingsOpen && (
+        <WatermarkSettingsModal onClose={() => setSettingsOpen(false)} onSaved={loadAutoWm} />
       )}
 
       {watermarkFiles && (

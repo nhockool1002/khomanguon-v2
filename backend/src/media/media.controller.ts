@@ -6,6 +6,7 @@ import {
   Get,
   Param,
   Post,
+  Put,
   Query,
   UploadedFile,
   UseGuards,
@@ -16,6 +17,8 @@ import { memoryStorage } from 'multer';
 import { MediaService } from './media.service';
 import { MediaWatermarkService } from './media-watermark.service';
 import { ApplyWatermarkDto } from './dto/apply-watermark.dto';
+import { UpdateWatermarkConfigDto } from './dto/update-watermark-config.dto';
+import { WatermarkConfigService } from './watermark-config.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../roles/guards/permissions.guard';
@@ -44,6 +47,7 @@ export class MediaController {
   constructor(
     private readonly mediaService: MediaService,
     private readonly watermarkService: MediaWatermarkService,
+    private readonly watermarkConfig: WatermarkConfigService,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -111,18 +115,38 @@ export class MediaController {
   async upload(
     @UploadedFile() file: Express.Multer.File,
     @Body('storageProviderId') storageProviderId: string | undefined,
+    // "1" = bỏ qua tự chèn watermark cho lần tải này (ô "Không chèn watermark" ở trang Thư viện).
+    @Body('skipWatermark') skipWatermark: string | undefined,
     @CurrentUser() user: AuthUser,
   ) {
     if (!file) throw new BadRequestException('Thiếu file');
 
-    await this.mediaService.uploadBuffer({
+    // Trả url — trình soạn bài (dán ảnh từ clipboard, rich-text-editor.tsx) cần url để chèn ngay.
+    const { url, watermarked } = await this.mediaService.uploadBuffer({
       buffer: file.buffer,
       mimetype: file.mimetype,
       originalName: file.originalname,
       uploadedById: user.id,
       storageProviderId: storageProviderId || undefined,
+      skipAutoWatermark: skipWatermark === '1',
     });
-    return { ok: true };
+    return { ok: true, url, watermarked };
+  }
+
+  // Trạng thái "tự chèn watermark" cho UI tải lên (trang Thư viện + MediaPickerModal trong trình
+  // soạn) — cùng bar quyền post.create với upload(); chỉ trả bật/tắt + tên mẫu, không lộ cấu hình.
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.POST_CREATE)
+  @Get('watermark-auto')
+  async watermarkAutoStatus() {
+    const config = await this.watermarkConfig.getConfig();
+    const preset = config.presets.find(
+      (p) => p.id === config.autoApply.presetId,
+    );
+    return {
+      enabled: config.autoApply.enabled && Boolean(preset),
+      presetName: preset?.name ?? null,
+    };
   }
 
   // path (không phải id DB) — Thư viện Media liệt kê trực tiếp từ nơi lưu trữ thật (đĩa hoặc bucket)
@@ -142,6 +166,20 @@ export class MediaController {
   // ───────────────────────── Watermark (chỉ trang Thư viện Media, quyền media.manage) ─────────
   // Không mở cho post.create như list()/upload(): chèn watermark (nhất là chế độ ghi đè) sửa ảnh
   // đang được nhiều bài viết dùng chung — cùng mức rủi ro với xoá ảnh, nên cùng bar quyền với DELETE.
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.MEDIA_MANAGE)
+  @Get('watermark-config')
+  getWatermarkConfig() {
+    return this.watermarkConfig.getConfig();
+  }
+
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @Permissions(PERMISSIONS.MEDIA_MANAGE)
+  @Put('watermark-config')
+  updateWatermarkConfig(@Body() dto: UpdateWatermarkConfigDto) {
+    return this.watermarkConfig.updateConfig(dto);
+  }
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions(PERMISSIONS.MEDIA_MANAGE)
