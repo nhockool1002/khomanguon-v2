@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { type Editor, EditorContent, useEditor } from "@tiptap/react";
+import { type Editor, EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Subscript from "@tiptap/extension-subscript";
 import Superscript from "@tiptap/extension-superscript";
@@ -44,11 +44,12 @@ import {
 import { MediaPickerModal } from "@/components/media-picker-modal";
 import { SliderPickerModal } from "@/components/slider-picker-modal";
 import { EditorColorPicker } from "@/components/editor-color-picker";
+import { ImagePaste } from "@/components/tiptap-image-paste";
 import { SliderEmbed } from "@/components/tiptap-slider-node";
 import { apiFetch, ApiError } from "@/lib/api";
 import { toAbsoluteUploadUrl } from "@/lib/upload";
 import { ErrorBanner } from "@/components/ui";
-import type { Slider } from "@/lib/types";
+import type { MediaStorageTarget, Slider } from "@/lib/types";
 
 // Backend trả src ảnh tương đối cho lưu trữ Local (giống mọi endpoint khác — xem comment
 // create-post.dto.ts "FE luôn gửi URL ảnh tuyệt đối") — HTML từ /content-import/* chèn thẳng vào
@@ -126,6 +127,37 @@ function ToolbarButton({
     >
       {children}
     </button>
+  );
+}
+
+// Đếm từ/ký tự/ảnh + ước tính thời gian đọc (~200 từ/phút, tốc độ đọc tiếng Việt phổ biến) — tự
+// đăng ký theo transaction vì useEditor không re-render theo mỗi lần gõ (mặc định Tiptap v3).
+const WORDS_PER_MINUTE = 200;
+
+function EditorStatusBar({ editor }: { editor: Editor }) {
+  const stats = useEditorState({
+    editor,
+    selector: ({ editor: e }) => {
+      const text = e.state.doc.textBetween(0, e.state.doc.content.size, " ", " ");
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      let images = 0;
+      e.state.doc.descendants((node) => {
+        if (node.type.name === "image") images++;
+      });
+      return { words, chars: text.replace(/\s/g, "").length, images };
+    },
+  });
+  const minutes = Math.max(1, Math.ceil(stats.words / WORDS_PER_MINUTE));
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-b-md border-t border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-500">
+      <span>{stats.words.toLocaleString("vi-VN")} từ</span>
+      <span>{stats.chars.toLocaleString("vi-VN")} ký tự</span>
+      <span>{stats.images} ảnh</span>
+      <span>~{minutes} phút đọc</span>
+      <span className="ml-auto hidden text-zinc-400 sm:inline">
+        Dán/kéo-thả ảnh để tải lên · Ctrl/⌘+Shift+I: chèn ảnh từ thư viện
+      </span>
+    </div>
   );
 }
 
@@ -307,6 +339,10 @@ export function RichTextEditor({
   // nguyên nhân gây setOptions() dồn dập.
   const [initialContent] = useState(value);
 
+  // Dán/kéo-thả ảnh (tiptap-image-paste.ts) — tải vào Thư viện Media.
+  const [pasteUploading, setPasteUploading] = useState(0);
+  const [pasteError, setPasteError] = useState<string | null>(null);
+
   // .configure(...) tạo RA MỘT INSTANCE MỚI mỗi lần gọi — nếu viết trực tiếp trong mảng "extensions"
   // của useEditor({...}) thì mỗi lần component re-render (mỗi keystroke) lại sinh instance mới cho
   // TextAlign/Highlight/TaskItem, khiến compareOptions() so extension theo "===" luôn thấy khác. Bọc
@@ -328,6 +364,30 @@ export function RichTextEditor({
       TiptapImage,
       SliderEmbed,
       Placeholder.configure({ placeholder: "Viết nội dung bài viết..." }),
+      ImagePaste.configure({
+        upload: async (file: File) => {
+          setPasteError(null);
+          setPasteUploading((n) => n + 1);
+          try {
+            const formData = new FormData();
+            formData.append("file", file);
+            // Cùng nguồn lưu mặc định với MediaPickerModal (useMediaStorageTargets: R2 nếu có, không thì
+            // Local). Hỏi lại mỗi lần dán thay vì giữ trong state/ref — "extensions" chỉ tạo 1 lần
+            // nên không đọc được state mới nhất, và đây là request rất nhẹ.
+            const targets = await apiFetch<MediaStorageTarget[]>("/media/storage-targets").catch(() => []);
+            const r2 = targets.find((t) => t.type === "R2");
+            if (r2) formData.append("storageProviderId", r2.id);
+            const { url } = await apiFetch<{ url: string }>("/media", { method: "POST", body: formData });
+            return toAbsoluteUploadUrl(url);
+          } catch (err) {
+            setPasteError(err instanceof ApiError ? err.message : "Tải ảnh dán lên thất bại");
+            throw err;
+          } finally {
+            setPasteUploading((n) => n - 1);
+          }
+        },
+        onOpenMediaPicker: () => setMediaModalOpen(true),
+      }),
     ],
     [],
   );
@@ -443,12 +503,23 @@ export function RichTextEditor({
           Đang nhập tài liệu...
         </p>
       )}
+      {pasteUploading > 0 && (
+        <p className="border-b border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs text-zinc-500">
+          Đang tải {pasteUploading} ảnh lên Thư viện Media...
+        </p>
+      )}
+      {pasteError && (
+        <div className="border-b border-zinc-200 px-3 py-1.5">
+          <ErrorBanner message={pasteError} />
+        </div>
+      )}
       {importError && (
         <div className="border-b border-zinc-200 px-3 py-1.5">
           <ErrorBanner message={importError} />
         </div>
       )}
       <EditorContent editor={editor} />
+      <EditorStatusBar editor={editor} />
       <MediaPickerModal
         open={mediaModalOpen}
         multiple
