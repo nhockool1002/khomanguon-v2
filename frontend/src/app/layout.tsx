@@ -63,11 +63,14 @@ export default async function RootLayout({
       lang="vi"
       className={`${geistSans.variable} ${geistMono.variable} ${ROLE_FONT_VARS} h-full overflow-x-hidden antialiased`}
     >
-      {/* overflow-x-hidden trên cả html lẫn body — chặn cả trang bị cuộn ngang trên mobile nếu có
-          phần tử nào lỡ tràn viewport (vd Tooltip position:absolute width:max-content ở ui.tsx khi
-          nội dung dài), thay vì để cả layout (kể cả navbar) bị lệch sang trái. Không có phần tử
-          position:sticky nào trong site nên an toàn, không phá layout gì. */}
-      <body className="flex min-h-full flex-col overflow-x-hidden">
+      {/* Chặn cả trang bị cuộn ngang trên mobile nếu có phần tử nào lỡ tràn viewport (vd Tooltip
+          position:absolute width:max-content ở ui.tsx khi nội dung dài), thay vì để cả layout (kể cả
+          navbar) bị lệch sang trái. html dùng overflow-x-hidden (truyền lên viewport). body PHẢI dùng
+          overflow-x-clip, KHÔNG dùng hidden: hidden biến body thành 1 scroll container riêng (overflow-y
+          tự thành auto) nhưng body không bao giờ tự cuộn (viewport cuộn), khiến mọi position:sticky
+          bên trong không bao giờ dính — lỗi thật đã gặp với toolbar trình soạn bài viết
+          (rich-text-editor.tsx). clip cắt phần tràn y hệt nhưng không tạo scroll container. */}
+      <body className="flex min-h-full flex-col overflow-x-clip">
         <GlobalLoadingBar />
         <VisitTracker />
         {settings.gaTrackingId && (

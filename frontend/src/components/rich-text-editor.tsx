@@ -43,6 +43,7 @@ import {
 } from "lucide-react";
 import { MediaPickerModal } from "@/components/media-picker-modal";
 import { SliderPickerModal } from "@/components/slider-picker-modal";
+import { EditorColorPicker } from "@/components/editor-color-picker";
 import { SliderEmbed } from "@/components/tiptap-slider-node";
 import { apiFetch, ApiError } from "@/lib/api";
 import { toAbsoluteUploadUrl } from "@/lib/upload";
@@ -89,7 +90,9 @@ const HEADING_OPTIONS = [
 // compareOptions() không bao giờ thấy khác nữa (xem thêm useMemo cho "extensions" bên dưới cùng lý do).
 const EDITOR_PROPS = {
   attributes: {
-    class: "prose prose-sm max-w-none min-h-[320px] px-3 py-2 focus:outline-none",
+    // overflow-x-auto: thay cho overflow-hidden đã bỏ ở khung ngoài (để Toolbar sticky được) — bảng/ảnh
+    // rộng cuộn ngang trong vùng soạn thảo thay vì tràn khỏi khung.
+    class: "prose prose-sm max-w-none min-h-[320px] overflow-x-auto px-3 py-2 focus:outline-none",
   },
 };
 
@@ -165,7 +168,11 @@ function Toolbar({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-0.5 border-b border-zinc-300 bg-zinc-50 p-1.5">
+    // Sticky: bài dài cuộn xuống vẫn thấy toolbar để định dạng. top-14 trên mobile để chừa nút mở
+    // menu admin (fixed top-3, admin-sidebar.tsx) khỏi che nút đầu toolbar; z-20 nằm dưới nút đó
+    // (z-30) và các modal (z-50). Cần cả 2 điều kiện: khung bọc ngoài KHÔNG overflow-hidden (xem
+    // RichTextEditor bên dưới) và body không phải scroll container (xem app/layout.tsx).
+    <div className="sticky top-14 z-20 flex flex-wrap items-center gap-0.5 rounded-t-md border-b border-zinc-300 bg-zinc-50 p-1.5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] md:top-0">
       <ToolbarButton title="Hoàn tác" disabled={!editor.can().undo()} onClick={() => editor.chain().focus().undo().run()}>
         <Undo2 size={16} />
       </ToolbarButton>
@@ -227,37 +234,8 @@ function Toolbar({
       <ToolbarButton title="Căn đều" active={editor.isActive({ textAlign: "justify" })} onClick={() => editor.chain().focus().setTextAlign("justify").run()}>
         <AlignJustify size={16} />
       </ToolbarButton>
-      <label
-        title="Màu chữ"
-        onMouseDown={(e) => e.preventDefault()}
-        className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded text-zinc-700 hover:bg-zinc-100"
-      >
-        <span className="text-sm font-bold" style={{ color: editor.getAttributes("textStyle").color || undefined }}>
-          A
-        </span>
-        <input
-          type="color"
-          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-          onInput={(e) => editor.chain().focus().setColor(e.currentTarget.value).run()}
-        />
-      </label>
-      <label
-        title="Màu nền chữ"
-        onMouseDown={(e) => e.preventDefault()}
-        className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded text-zinc-700 hover:bg-zinc-100"
-      >
-        <span
-          className="flex h-4 w-4 items-center justify-center rounded-sm border border-zinc-300 text-[10px] font-bold"
-          style={{ backgroundColor: editor.getAttributes("highlight").color || editor.getAttributes("textStyle").backgroundColor || undefined }}
-        >
-          A
-        </span>
-        <input
-          type="color"
-          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-          onInput={(e) => editor.chain().focus().toggleHighlight({ color: e.currentTarget.value }).run()}
-        />
-      </label>
+      <EditorColorPicker editor={editor} kind="text" />
+      <EditorColorPicker editor={editor} kind="background" />
       <ToolbarDivider />
       <ToolbarButton title="Danh sách chấm" active={editor.isActive("bulletList")} onClick={() => editor.chain().focus().toggleBulletList().run()}>
         <List size={16} />
@@ -450,7 +428,9 @@ export function RichTextEditor({
   }
 
   return (
-    <div className="overflow-hidden rounded-md border border-zinc-300 focus-within:border-[#1d3557] focus-within:ring-1 focus-within:ring-[#1d3557]">
+    // Không dùng overflow-hidden ở đây (dù tiện để bo góc) — nó chặn position:sticky của Toolbar.
+    // Góc trên đã bo bằng rounded-t-md trên chính Toolbar.
+    <div className="rounded-md border border-zinc-300 focus-within:border-[#1d3557] focus-within:ring-1 focus-within:ring-[#1d3557]">
       <Toolbar
         editor={editor}
         onOpenMediaPicker={() => setMediaModalOpen(true)}

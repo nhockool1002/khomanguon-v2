@@ -100,6 +100,18 @@ body {
 }
 
 /*
+ * Màu chữ chọn trong trình soạn (Tiptap Color, mark textStyle) bọc NGOÀI các mark khác vì textStyle có
+ * priority 101: <span style="color:red"><strong>..</strong></span>. Nhưng @tailwindcss/typography đặt
+ * màu riêng cho strong/a/code trong .prose nên đè mất màu kế thừa — chữ đậm/link được tô màu trông
+ * như không có màu. Cho các thẻ này kế thừa màu khi nằm trong span có đặt "color" (cả trong trình
+ * soạn lẫn trang bài viết public, cùng dùng .prose). Selector khớp "color:" ở đầu hoặc sau ";" để
+ * không bắt nhầm span chỉ có "background-color".
+ */
+.prose span:is([style^="color"], [style*=";color"], [style*="; color"]) :is(strong, b, em, i, u, s, a, code) {
+  color: inherit;
+}
+
+/*
  * Chặn tràn ngang trên di động (mobile) — nội dung bài viết soạn từ Tiptap có thể chứa bảng với
  * cột rộng cố định (px), khối trích dẫn dài, ảnh/khung nhúng kích thước lớn. Không giới hạn thì
  * các phần tử này đẩy rộng cả trang, gây hiện tượng kéo lệch qua lại trên màn hình nhỏ.
