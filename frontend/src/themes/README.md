@@ -23,7 +23,7 @@ Không cần sửa backend hay component nào.
 
 | Móc | Vị trí |
 |---|---|
-| `.site-header`, `.site-brand`, `.site-hero`, `.site-footer` | Khung trang |
+| `.site-header`, `.site-brand`, `.site-logo`, `.site-hero`, `.site-footer` | Khung trang |
 | `.theme-decor-header` / `-cover` / `-profile` > `.theme-item` | Chỗ treo trang trí (5 / 3 / 1 ô) |
 | `.post-card`, `.view-badge`, `.post-cover` | Thẻ bài, nhãn lượt xem, ảnh bìa |
 | `.theme-widget`, `.theme-widget-title`, `.theme-chip`, `.theme-rank`, `.recent-post-dot` | Sidebar |

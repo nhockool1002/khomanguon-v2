@@ -70,7 +70,10 @@ export function Navbar({
       <header className="site-header bg-brand-dark text-white">
         <div className="flex items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/" className="site-brand flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
-            <LogoMark size={30} />
+            {/* Móc cho theme đội mũ / gắn hoa lên logo. */}
+            <span className="site-logo relative flex">
+              <LogoMark size={30} />
+            </span>
             <span className="font-mono text-sm font-semibold tracking-tight">
               khomanguon
             </span>

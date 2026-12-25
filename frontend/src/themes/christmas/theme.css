@@ -46,6 +46,31 @@
   z-index: 10;
 }
 
+/* Mũ Noel đội lệch trên logo, tuyết đọng ở mép dưới. */
+[data-theme="christmas"] .site-logo::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: -11px;
+  width: 30px;
+  height: 27px;
+  pointer-events: none;
+  background: url("/themes/christmas/santa-hat.svg") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+  transform: rotate(-24deg);
+}
+[data-theme="christmas"] .site-logo::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: -5px;
+  height: 9px;
+  z-index: 1;
+  pointer-events: none;
+  background: url("/themes/christmas/snowcap.svg") repeat-x left top / 66px 9px;
+}
+
 /* ── Banner, footer ──────────────────────────────────────────────── */
 [data-theme="christmas"] .site-hero {
   box-shadow:

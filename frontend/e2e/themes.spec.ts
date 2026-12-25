@@ -90,6 +90,17 @@ test("trang trí và hiệu ứng chỉ hiện ở theme có khai báo", async (
   await expect(page.locator("canvas.theme-effect")).toHaveCount(0);
 });
 
+test("logo header được trang trí riêng theo theme", async ({ page }) => {
+  await open(page);
+  const after = () =>
+    page.locator(".site-logo").evaluate((el) => getComputedStyle(el, "::after").backgroundImage);
+  for (const [id, image] of [["christmas", "santa-hat.svg"], ["tet", "tet/mai.png"], ["default", "none"]]) {
+    await pickTheme(page, id);
+    expect(await after()).toContain(image);
+    await page.locator(".site-brand").screenshot({ path: `e2e/screenshots/logo-${id}.png` });
+  }
+});
+
 test("bật giảm chuyển động: không có hiệu ứng rơi, chuông đứng yên", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(POST);

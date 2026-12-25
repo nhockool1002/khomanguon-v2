@@ -55,6 +55,32 @@
   50% { transform: rotate(-9deg); }
 }
 
+/* Logo viền vàng, cài hoa mai góc trên và hoa đào góc dưới. */
+[data-theme="tet"] .site-logo {
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #f5b301;
+}
+[data-theme="tet"] .site-logo::before,
+[data-theme="tet"] .site-logo::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: url("/themes/tet/mai.png") center / contain no-repeat;
+}
+[data-theme="tet"] .site-logo::after {
+  top: -9px;
+  right: -9px;
+  width: 19px;
+  height: 19px;
+}
+[data-theme="tet"] .site-logo::before {
+  bottom: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  background-image: url("/themes/tet/dao.png");
+}
+
 /* ── Banner, footer, thẻ bài viết ────────────────────────────────── */
 [data-theme="tet"] .site-hero {
   box-shadow: 0 0 0 3px #f5b301, 0 10px 30px rgba(122, 12, 20, 0.2);
