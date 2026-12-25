@@ -11,7 +11,19 @@ const brandColor = (page: Page) =>
 const background = (page: Page, selector: string) =>
   page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundImage);
 
-const pickTheme = (page: Page, id: string) => page.getByLabel("Chọn giao diện").selectOption(id);
+// Mở trang và đợi React gắn xong (hiệu ứng rơi đã khởi tạo canvas) — chọn theme trước lúc đó thì
+// không có ai lắng nghe.
+async function open(page: Page, url = POST) {
+  await page.goto(url);
+  await expect
+    .poll(() => page.locator("canvas.theme-effect").evaluate((c: HTMLCanvasElement) => c.width))
+    .not.toBe(300);
+}
+
+async function pickTheme(page: Page, id: string) {
+  await page.getByLabel("Chọn giao diện").selectOption(id);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", id);
+}
 
 async function logIn(page: Page) {
   const json = (body: unknown) => ({ contentType: "application/json", body: JSON.stringify(body), headers: {
@@ -46,7 +58,7 @@ test("dropdown liệt kê đủ theme, mặc định là Giáng Sinh", async ({ 
 
 for (const [id, color] of Object.entries(COLORS)) {
   test(`${id}: đổi màu, nhớ lựa chọn sau khi tải lại`, async ({ page }, info) => {
-    await page.goto(POST);
+    await open(page);
     await pickTheme(page, id);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", id);
@@ -62,9 +74,10 @@ for (const [id, color] of Object.entries(COLORS)) {
 }
 
 test("trang trí và hiệu ứng chỉ hiện ở theme có khai báo", async ({ page }) => {
-  await page.goto(POST);
+  await open(page);
   const decor = page.locator(".theme-decor-header");
-  await expect(decor).toBeVisible({ visible: true });
+  await expect(decor).toHaveCSS("display", "block");
+  await expect(decor.locator(".theme-item").first()).toBeVisible();
   await expect(page.locator("canvas.theme-effect")).toHaveCount(1);
   expect(await background(page, ".theme-decor-header > :nth-child(1)")).toContain("christmas/bell-3d.png");
   expect(await background(page, ".theme-decor-header > :nth-child(3)")).toContain("christmas/santa-3d.png");
@@ -91,7 +104,7 @@ test("ảnh của mọi theme đều tải được", async ({ page }) => {
   page.on("response", (r) => {
     if (r.url().includes("/themes/") && !r.ok()) failed.push(r.url());
   });
-  await page.goto(POST);
+  await open(page);
   for (const id of ["tet", "default", "christmas"]) {
     await pickTheme(page, id);
     await page.waitForLoadState("networkidle");
@@ -102,7 +115,7 @@ test("ảnh của mọi theme đều tải được", async ({ page }) => {
 for (const id of Object.keys(COLORS)) {
   test(`${id}: đã đăng nhập — bảng thông báo nằm trên trang trí`, async ({ page }) => {
     await logIn(page);
-    await page.goto(POST);
+    await open(page);
     await pickTheme(page, id);
     await page.getByRole("button", { name: "Thông báo" }).first().click();
     const panel = page.getByText("Thông báo", { exact: true }).locator("xpath=ancestor::div[contains(@class,'absolute')][1]");
@@ -131,6 +144,7 @@ test("điện thoại: không tràn ngang ở cả ba theme", async ({ page }) =
   for (const id of Object.keys(COLORS)) {
     await page.evaluate((t) => localStorage.setItem("kmn-theme", t), id);
     await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", id);
     expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(375);
     await page.screenshot({ path: `e2e/screenshots/mobile-${id}.png` });
   }

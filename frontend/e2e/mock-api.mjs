@@ -45,6 +45,7 @@ createServer((req, res) => {
   if (pathname === "/widgets") {
     return json(
       [
+        ["w0", "SEARCH", "Tìm kiếm"],
         ["w1", "CATEGORIES", "Danh mục"],
         ["w2", "RECENT_POSTS", "Bài viết mới nhất"],
         ["w3", "TOP_VIEWED", "Bài viết xem nhiều"],
