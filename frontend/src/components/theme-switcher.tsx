@@ -1,6 +1,6 @@
 "use client";
 
-import { useTheme } from "@/lib/use-theme";
+import { useEnabledThemes, useTheme } from "@/lib/use-theme";
 import { resolveThemes, setTheme, type ThemeId } from "@/lib/theme";
 
 export function ThemeSwitcher({
@@ -11,7 +11,7 @@ export function ThemeSwitcher({
   enabledThemes: string[];
 }) {
   const theme = useTheme();
-  const { themes } = resolveThemes(enabledThemes);
+  const { themes } = resolveThemes(useEnabledThemes(enabledThemes));
   // Chỉ còn 1 theme thì không có gì để chọn — giữ khoảng trống để header không bị xô lệch.
   if (themes.length < 2) return <span className={className} />;
   return (
