@@ -91,6 +91,7 @@ export function DownloadConfigPanel({ postId }: { postId?: string }) {
                 key={link.id}
                 postId={postId}
                 link={link}
+                lockMain={link.isMain}
                 providers={providers}
                 onCancel={() => setEditingId(null)}
                 onSaved={() => {
@@ -103,6 +104,13 @@ export function DownloadConfigPanel({ postId }: { postId?: string }) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium text-zinc-800">{link.label}</p>
+                    {links.length > 1 && (
+                      <span
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${link.isMain ? "bg-[#1d3557] text-white" : "bg-zinc-100 text-zinc-500"}`}
+                      >
+                        {link.isMain ? "Main" : "Tuỳ chọn"}
+                      </span>
+                    )}
                     <p className="truncate font-mono text-xs text-zinc-400">
                       {link.objectKey} · {link.priceP > 0 ? `${link.priceP} $P` : "Miễn phí"}
                     </p>
@@ -133,6 +141,7 @@ export function DownloadConfigPanel({ postId }: { postId?: string }) {
             <DownloadLinkForm
               postId={postId}
               link={null}
+              lockMain={links?.length === 0}
               providers={providers}
               onCancel={() => setEditingId(null)}
               onSaved={() => {
@@ -150,12 +159,15 @@ export function DownloadConfigPanel({ postId }: { postId?: string }) {
 function DownloadLinkForm({
   postId,
   link,
+  lockMain,
   providers,
   onCancel,
   onSaved,
 }: {
   postId: string;
   link: DownloadLinkPublic | null;
+  // true = link đang là chính (hoặc là link đầu tiên): không bỏ tick được, muốn đổi thì tick link khác.
+  lockMain: boolean;
   providers: StorageProvider[];
   onCancel: () => void;
   onSaved: () => void;
@@ -170,6 +182,7 @@ function DownloadLinkForm({
   const [priceP, setPriceP] = useState(link?.priceP ?? 0);
   const [label, setLabel] = useState(link && link.label !== link.objectKey ? link.label : "");
   const [sizeBytes, setSizeBytes] = useState<number | null>(link?.sizeBytes ?? null);
+  const [isMain, setIsMain] = useState(lockMain);
   const [saving, setSaving] = useState(false);
   const [detecting, setDetecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -219,6 +232,7 @@ function DownloadLinkForm({
         objectKey: objectKey.trim(),
         sizeBytes: sizeBytes ?? undefined,
         priceP,
+        isMain: lockMain || isMain,
       };
       if (link) {
         await apiFetch(`/download-links/${link.id}`, {
@@ -311,6 +325,24 @@ function DownloadLinkForm({
           onChange={(e) => setPriceP(Math.max(0, Number(e.target.value) || 0))}
           className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
         />
+      </label>
+
+      <label className="flex items-start gap-2 text-sm text-zinc-700">
+        <input
+          type="checkbox"
+          checked={lockMain || isMain}
+          disabled={lockMain}
+          onChange={(e) => setIsMain(e.target.checked)}
+          className="mt-1"
+        />
+        <span>
+          Link chính (Main)
+          <span className="block text-xs text-zinc-400">
+            {lockMain
+              ? "Muốn đổi link chính, hãy tick Main ở link khác."
+              : "Không tick thì link nằm trong mục “Tuỳ chọn tải về”."}
+          </span>
+        </span>
       </label>
 
       {error && <p className="text-xs text-red-600">{error}</p>}

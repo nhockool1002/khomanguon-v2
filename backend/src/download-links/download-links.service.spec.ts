@@ -220,4 +220,52 @@ describe('DownloadLinksService — unlock ($P) và unlockSmart (Subscription tr�
       expect(result.storageProviderId).toBe('sp-s3');
     });
   });
+
+  describe('link chính (isMain) — mỗi bài đúng 1 link chính', () => {
+    const rows = (mainId?: string) =>
+      ['a', 'b'].map((id) => ({
+        ...freeLink,
+        id,
+        sizeBytes: BigInt(1),
+        isMain: id === mainId,
+      }));
+
+    async function publicList(mainId?: string) {
+      prisma.downloadLink.findMany = jest.fn().mockResolvedValue(rows(mainId));
+      (prisma as unknown as Record<string, unknown>).downloadGrant = {
+        findMany: jest.fn().mockResolvedValue([]),
+      };
+      const list = await service.getPublicList('post-1');
+      return list.map((link) => [link.id, link.isMain]);
+    }
+
+    it('chưa tick link nào -> link tạo sớm nhất là chính', async () => {
+      expect(await publicList()).toEqual([
+        ['a', true],
+        ['b', false],
+      ]);
+    });
+
+    it('tick link sau -> link đó là chính và xếp lên đầu', async () => {
+      expect(await publicList('b')).toEqual([
+        ['b', true],
+        ['a', false],
+      ]);
+    });
+
+    it('lưu với isMain=true -> bỏ tick các link khác cùng bài', async () => {
+      prisma.downloadLink.findUnique.mockResolvedValue(freeLink);
+      prisma.downloadLink.update = jest
+        .fn()
+        .mockResolvedValue({ ...freeLink, sizeBytes: null, isMain: true });
+      prisma.downloadLink.updateMany = jest.fn();
+
+      await service.updateLink('link-free', { isMain: true });
+
+      expect(prisma.downloadLink.updateMany).toHaveBeenCalledWith({
+        where: { postId: 'post-1', id: { not: 'link-free' } },
+        data: { isMain: false },
+      });
+    });
+  });
 });
