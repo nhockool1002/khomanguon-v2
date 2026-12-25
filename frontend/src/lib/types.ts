@@ -640,6 +640,7 @@ export interface MaintenanceModeSettings {
 }
 
 export interface GeneralSettings {
+  enabledThemes: string[];
   postsPerPage: number;
   siteTitle: string;
   headerTitle: string;

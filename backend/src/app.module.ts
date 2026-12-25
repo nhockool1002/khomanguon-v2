@@ -46,6 +46,7 @@ import { RateLimitModule } from './common/rate-limit/rate-limit.module';
 import { RecaptchaModule } from './recaptcha/recaptcha.module';
 import { DbBackupModule } from './db-backup/db-backup.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { PresenceModule } from './presence/presence.module';
 
 @Module({
   imports: [
@@ -94,6 +95,7 @@ import { AnalyticsModule } from './analytics/analytics.module';
     SiteSettingsModule,
     MediaModule,
     AnalyticsModule,
+    PresenceModule,
   ],
   controllers: [AppController],
   providers: [

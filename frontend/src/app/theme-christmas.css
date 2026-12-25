@@ -500,6 +500,45 @@
   box-shadow: 0 0 0 2px #e7b949;
 }
 
+/* ── Thành viên đang online ──────────────────────────────────────── */
+[data-theme="christmas"] .online-users-card {
+  position: relative;
+  padding-top: 1.5rem;
+  border: 2px solid #e7b949;
+  border-radius: 16px;
+  background: #fffaf0;
+  box-shadow: 0 8px 22px rgba(92, 11, 23, 0.12);
+}
+[data-theme="christmas"] .online-users-card::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: -4px;
+  height: 18px;
+  pointer-events: none;
+  background: url("/christmas/snowcap.svg") repeat-x left top / 130px 18px;
+}
+[data-theme="christmas"] .online-users-card::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  width: 30px;
+  height: 30px;
+  pointer-events: none;
+  background: url("/christmas/snowman.svg") center / contain no-repeat;
+}
+[data-theme="christmas"] .online-users-title {
+  color: #8d0b1f;
+}
+[data-theme="christmas"] .online-users-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 0;
+  background: url("/christmas/tree.svg") center / contain no-repeat;
+}
+
 /* ── Nhãn lượt xem ───────────────────────────────────────────────── */
 [data-theme="christmas"] .view-badge {
   background: linear-gradient(120deg, #b3122f, #7d0a1d);

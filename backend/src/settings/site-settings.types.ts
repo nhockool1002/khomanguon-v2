@@ -33,7 +33,13 @@ export interface MaintenanceModeSettings {
 
 // Lưu trong SiteSetting.value (key = GENERAL_SETTINGS_KEY) — không có model riêng, theo đúng
 // pattern key/value chung đã dùng cho sepay_config (xem sepay/sepay-config.types.ts).
+// Các theme giao diện FE có (frontend/src/lib/theme.ts) — thêm theme mới thì thêm id ở cả 2 nơi.
+export const THEME_IDS = ['christmas', 'default'] as const;
+export type ThemeId = (typeof THEME_IDS)[number];
+
 export interface GeneralSettings {
+  // Theme người xem được chọn (CMS: Quản lý Giao diện > Cài đặt theme), luôn có ít nhất 1.
+  enabledThemes: ThemeId[];
   postsPerPage: number;
   // Title thẻ <title> trình duyệt/SEO toàn site (layout.tsx generateMetadata) — khác headerTitle
   // bên dưới (chỉ là dòng chữ nhỏ trong banner trang chủ, xem SiteHero).
@@ -80,6 +86,7 @@ export const GENERAL_SETTINGS_KEY = 'general_settings';
 
 export const DEFAULT_GENERAL_SETTINGS: GeneralSettings = {
   postsPerPage: 9,
+  enabledThemes: [...THEME_IDS],
   siteTitle: 'khomanguon — Mở kho, dựng lại thanh xuân',
   headerTitle: 'khomanguon.vn',
   headerSlogan:

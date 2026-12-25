@@ -21,7 +21,13 @@ function subscribeMobile(onChange: () => void) {
   return () => mq.removeEventListener("change", onChange);
 }
 
-export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
+export function Navbar({
+  menus = [],
+  enabledThemes,
+}: {
+  menus?: MenuItem[];
+  enabledThemes: string[];
+}) {
   // Chỉ hiển thị mục gốc, công khai (roleSlugs rỗng) — lọc theo vai trò user cụ thể
   // cần AuthUser có roles (chưa có ở context hiện tại), để dành bản sau.
   const publicRootMenus = menus
@@ -69,7 +75,7 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
             </span>
           </Link>
 
-          <ThemeSwitcher className="ml-auto mr-2 sm:mr-3" />
+          <ThemeSwitcher className="ml-auto mr-2 sm:mr-3" enabledThemes={enabledThemes} />
 
           <nav className="hidden items-center gap-3 sm:flex">
             <button
