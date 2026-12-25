@@ -62,7 +62,7 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
     <>
       <header className="site-header bg-[#16181d] text-white">
         <div className="flex items-center justify-between px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
+          <Link href="/" className="site-brand flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
             <LogoMark size={30} />
             <span className="font-mono text-sm font-semibold tracking-tight">
               khomanguon

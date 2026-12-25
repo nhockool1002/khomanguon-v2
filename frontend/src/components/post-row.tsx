@@ -8,7 +8,7 @@ export function PostRow({ post }: { post: PostSummary }) {
   return (
     <Link
       href={`/bai-viet/${post.slug}`}
-      className="flex gap-4 rounded-lg border border-zinc-200 bg-white p-3 transition-shadow hover:shadow-md"
+      className="post-card flex gap-4 rounded-lg border border-zinc-200 bg-white p-3 transition-shadow hover:shadow-md"
     >
       <div className="flex h-16 w-24 flex-none items-center justify-center overflow-hidden rounded-md bg-zinc-100">
         {post.thumbnailUrl ? (
