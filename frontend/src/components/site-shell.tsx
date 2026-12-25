@@ -9,6 +9,7 @@ import { Navbar } from "./navbar";
 import { Footer } from "./footer";
 import { NewsletterSignup } from "./newsletter-signup";
 import { PostPopup } from "./post-popup";
+import { OnlineUsers } from "./online-users";
 import { Snowfall } from "./snowfall";
 
 const MAINTENANCE_PATH = "/bao-tri";
@@ -31,11 +32,13 @@ const EXEMPT_PREFIXES = [
 // không bị kẹp giữa thanh nav sáng màu và footer.
 export function SiteShell({
   menus,
+  enabledThemes,
   footerText,
   maintenance,
   children,
 }: {
   menus: MenuItem[];
+  enabledThemes: string[];
   footerText: string;
   maintenance: MaintenanceModeSettings;
   children: React.ReactNode;
@@ -73,8 +76,9 @@ export function SiteShell({
           này, khách vãng lai sẽ bị đưa về trang bảo trì.
         </div>
       )}
-      <Navbar menus={menus} />
+      <Navbar menus={menus} enabledThemes={enabledThemes} />
       {children}
+      {!pathname.startsWith("/admin") && <OnlineUsers />}
       <NewsletterSignup />
       <Footer text={footerText} />
       <PostPopup />

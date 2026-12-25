@@ -8,6 +8,7 @@ import { useAuth } from "@/context/auth-context";
 import { apiFetch } from "@/lib/api";
 import type { PostListResponse, PostSummary } from "@/lib/types";
 import { Tooltip } from "@/components/ui";
+import { ViewCountBadge } from "@/components/view-count-badge";
 
 const FIRST_DELAY_MS = 20_000; // chờ 1 chút sau khi vào trang mới hiện lần đầu, tránh làm phiền ngay
 const VISIBLE_MS = 16_000; // tự ẩn nếu user không tương tác
@@ -80,7 +81,7 @@ export function PostPopup() {
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-40 w-72 animate-[post-popup-in_0.35s_ease-out] overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-xl"
+      className="xmas-popup fixed bottom-4 right-4 z-40 w-72 animate-[post-popup-in_0.35s_ease-out] overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-xl"
       role="complementary"
       aria-label="Gợi ý bài viết"
     >
@@ -93,7 +94,8 @@ export function PostPopup() {
         <X size={14} strokeWidth={2} aria-hidden />
       </button>
       <Link href={`/bai-viet/${current.slug}`} className="flex flex-col" onClick={() => setVisible(false)}>
-        <div className="flex h-32 items-center justify-center overflow-hidden bg-zinc-100">
+        <div className="xmas-popup-image relative flex h-32 items-center justify-center overflow-hidden bg-zinc-100">
+          <ViewCountBadge count={current.viewCount} />
           {current.thumbnailUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={current.thumbnailUrl} alt={current.title} className="h-full w-full object-cover" />
@@ -101,8 +103,8 @@ export function PostPopup() {
             <span className="font-mono text-xs text-zinc-400">khomanguon</span>
           )}
         </div>
-        <div className="flex flex-col gap-1 p-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#ff5da2]">
+        <div className="xmas-popup-body flex flex-col gap-1 p-3">
+          <p className="xmas-popup-label text-[10px] font-semibold uppercase tracking-wide text-[#ff5da2]">
             Có thể bạn quan tâm
           </p>
           <Tooltip

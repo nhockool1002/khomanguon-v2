@@ -7,9 +7,13 @@ export function formatDate(iso: string | null): string {
   });
 }
 
+export function formatCompactCount(count: number): string {
+  if (count >= 1000) return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  return String(count);
+}
+
 export function formatViewCount(count: number): string {
-  if (count >= 1000) return `${(count / 1000).toFixed(1).replace(/\.0$/, "")}k lượt xem`;
-  return `${count} lượt xem`;
+  return `${formatCompactCount(count)} lượt xem`;
 }
 
 // Khớp backend/src/download-links/display-name.util.ts: ưu tiên "Tên hiển thị" đặt trong CMS, để

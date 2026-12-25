@@ -75,7 +75,7 @@ export function UserBadges({ userId }: { userId: string }) {
   if (!items || items.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-4">
+    <div className="xmas-badges flex flex-wrap gap-4">
       {items.map(({ badge }) => (
         <div
           key={badge.slug}

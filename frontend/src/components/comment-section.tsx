@@ -149,8 +149,8 @@ export function CommentSection({
   }
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">
-      <div className="flex items-center justify-between gap-2">
+    <section className="xmas-widget xmas-comments flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">
+      <div className="xmas-widget-title flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -352,16 +352,18 @@ function CommentItem({
   return (
     <div style={{ marginLeft: Math.min(depth, 4) * 24 }} className="flex flex-col gap-2">
       <div
+        data-reply={depth > 0}
+        data-pinned={node.pinned}
         className={`rounded-md border p-3 text-sm ${
           node.status === "HIDDEN"
             ? "border-red-200 bg-red-50"
             : node.status === "PENDING"
               ? "border-amber-200 bg-amber-50"
-              : "border-zinc-200 bg-white"
+              : "xmas-comment border-zinc-200 bg-white"
         }`}
       >
         <div className="flex items-center gap-2 font-mono text-xs text-[#5c6370]">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] text-[10px] uppercase text-white">
+          <span className="xmas-hat flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] text-[10px] uppercase text-white">
             {node.user.displayName.charAt(0)}
           </span>
           <StyledUserName

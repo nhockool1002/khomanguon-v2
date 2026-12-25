@@ -90,9 +90,9 @@ function SearchWidget() {
 async function CategoriesWidget({ title }: { title: string }) {
   const categories = await fetchCategories();
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4">
+    <div className="xmas-widget rounded-lg border border-zinc-200 bg-white p-4">
       {title && (
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">{title}</h3>
+        <h3 className="xmas-widget-title mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">{title}</h3>
       )}
       {categories.length === 0 ? (
         <p className="text-xs text-zinc-400">Chưa có danh mục.</p>
@@ -102,7 +102,7 @@ async function CategoriesWidget({ title }: { title: string }) {
             <Link
               key={c.id}
               href={`/danh-muc/${c.slug}`}
-              className="rounded-full border border-zinc-200 px-2.5 py-1 font-mono text-xs text-zinc-600 hover:border-[#1d3557] hover:text-[#1d3557]"
+              className="xmas-chip rounded-full border border-zinc-200 px-2.5 py-1 font-mono text-xs text-zinc-600 hover:border-[#1d3557] hover:text-[#1d3557]"
             >
               {c.name}
             </Link>
@@ -116,8 +116,8 @@ async function CategoriesWidget({ title }: { title: string }) {
 async function RecentPostsWidget({ title, limit }: { title: string; limit: number }) {
   const { items: posts } = await fetchPosts({ limit, sort: "newest" });
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-5">
-      <h3 className="mb-3 text-lg font-bold text-zinc-900">{title || "Bài viết mới"}</h3>
+    <div className="xmas-widget rounded-lg border border-zinc-200 bg-white p-5">
+      <h3 className="xmas-widget-title mb-3 text-lg font-bold text-zinc-900">{title || "Bài viết mới"}</h3>
       {posts.length === 0 ? (
         <p className="text-xs text-zinc-400">Chưa có bài viết.</p>
       ) : (
@@ -152,15 +152,15 @@ async function RecentPostsWidget({ title, limit }: { title: string; limit: numbe
 async function TopViewedWidget({ title, limit }: { title: string; limit: number }) {
   const { items: posts } = await fetchPosts({ limit, sort: "popular" });
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-5">
-      <h3 className="mb-3 text-lg font-bold text-zinc-900">{title || "Bài viết xem nhiều"}</h3>
+    <div className="xmas-widget rounded-lg border border-zinc-200 bg-white p-5">
+      <h3 className="xmas-widget-title mb-3 text-lg font-bold text-zinc-900">{title || "Bài viết xem nhiều"}</h3>
       {posts.length === 0 ? (
         <p className="text-xs text-zinc-400">Chưa có bài viết.</p>
       ) : (
         <ul className="flex flex-col gap-3.5">
           {posts.map((post, index) => (
             <li key={post.id} className="flex items-start gap-2.5">
-              <span className="mt-0.5 w-4 shrink-0 text-right font-mono text-xs font-semibold text-zinc-400">
+              <span className="xmas-rank mt-0.5 w-4 shrink-0 text-right font-mono text-xs font-semibold text-zinc-400">
                 {index + 1}
               </span>
               <div className="min-w-0">
@@ -196,8 +196,8 @@ async function RelatedPostsWidget({
   const posts = await fetchRelatedPosts(postId, limit);
   if (posts.length === 0) return null;
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-5">
-      <h3 className="mb-3 text-lg font-bold text-zinc-900">{title || "Bài viết liên quan"}</h3>
+    <div className="xmas-widget rounded-lg border border-zinc-200 bg-white p-5">
+      <h3 className="xmas-widget-title mb-3 text-lg font-bold text-zinc-900">{title || "Bài viết liên quan"}</h3>
       <ul className="flex flex-col gap-3.5">
         {posts.map((post) => (
           <li key={post.id} className="flex items-start gap-2.5">
@@ -235,9 +235,9 @@ async function RelatedPostsWidget({
 // (đã qua permission gate WIDGET_MANAGE, không phải input công khai), nên render thẳng qua dangerouslySetInnerHTML.
 function HtmlWidget({ title, html }: { title: string; html: string }) {
   return (
-    <div className="rounded-lg border border-zinc-200 bg-white p-4">
+    <div className="xmas-widget rounded-lg border border-zinc-200 bg-white p-4">
       {title && (
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">{title}</h3>
+        <h3 className="xmas-widget-title mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">{title}</h3>
       )}
       <div className="prose prose-sm max-w-none text-zinc-700" dangerouslySetInnerHTML={{ __html: html }} />
     </div>

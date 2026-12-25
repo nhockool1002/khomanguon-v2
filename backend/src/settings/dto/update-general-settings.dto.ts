@@ -1,5 +1,7 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayNotEmpty,
+  IsArray,
   IsBoolean,
   IsIn,
   IsInt,
@@ -14,7 +16,9 @@ import {
 import type {
   HeaderBackgroundAttachment,
   HeaderBackgroundSize,
+  ThemeId,
 } from '../site-settings.types';
+import { THEME_IDS } from '../site-settings.types';
 
 export class RateLimitRuleDto {
   @IsInt()
@@ -73,6 +77,12 @@ export class MaintenanceModeDto {
 }
 
 export class UpdateGeneralSettingsDto {
+  @IsOptional()
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsIn(THEME_IDS, { each: true })
+  enabledThemes?: ThemeId[];
+
   @IsOptional()
   @IsInt()
   @Min(1)

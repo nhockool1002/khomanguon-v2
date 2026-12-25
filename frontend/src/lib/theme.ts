@@ -7,19 +7,33 @@ export const THEMES = [
 
 export type ThemeId = (typeof THEMES)[number]["id"];
 
-// Theme cho người chưa từng chọn — hết mùa lễ thì đổi thành "default".
+// Theme cho người chưa từng chọn (nếu CMS đang tắt theme này thì dùng theme đầu tiên còn bật).
 export const DEFAULT_THEME: ThemeId = "christmas";
 
 const STORAGE_KEY = "kmn-theme";
 const CHANGE_EVENT = "kmn-theme-change";
 
-// Chạy đồng bộ trong <head> trước lần vẽ đầu tiên để không nháy theme (xem layout.tsx).
-export const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");if(${JSON.stringify(
-  THEMES.map((t) => t.id),
-)}.indexOf(t)>-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+// Danh sách theme CMS đang bật (bỏ id lạ; trống thì coi như bật hết).
+export function resolveThemes(enabled: readonly string[] | undefined) {
+  const list = THEMES.filter((t) => enabled?.includes(t.id));
+  const themes = list.length > 0 ? list : [...THEMES];
+  const fallback: ThemeId = themes.some((t) => t.id === DEFAULT_THEME)
+    ? DEFAULT_THEME
+    : themes[0].id;
+  return { themes, fallback };
+}
 
+// Chạy đồng bộ trong <head> trước lần vẽ đầu tiên để không nháy theme (xem layout.tsx).
+export function themeInitScript(enabledIds: ThemeId[]) {
+  return `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");if(${JSON.stringify(
+    enabledIds,
+  )}.indexOf(t)>-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+}
+
+// Theme đang bật được layout.tsx ghi vào <html data-themes="a,b">.
 function toThemeId(value: string | null | undefined): ThemeId {
-  return THEMES.find((t) => t.id === value)?.id ?? DEFAULT_THEME;
+  const { themes, fallback } = resolveThemes(document.documentElement.dataset.themes?.split(","));
+  return themes.find((t) => t.id === value)?.id ?? fallback;
 }
 
 export function getTheme(): ThemeId {
