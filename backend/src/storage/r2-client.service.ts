@@ -104,6 +104,19 @@ export class R2ClientService {
     return provider.uploadPrefix ? `${provider.uploadPrefix}/${key}` : key;
   }
 
+  // Thư mục (prefix "folder/") đã có object nào chưa — chỉ cần hỏi 1 key.
+  async folderExists(providerId: string, folder: string): Promise<boolean> {
+    const provider = await this.getProvider(providerId);
+    const result = await this.buildClient(provider).send(
+      new ListObjectsV2Command({
+        Bucket: this.requireBucket(provider),
+        Prefix: this.toPrefixedKey(provider, `${folder}/`),
+        MaxKeys: 1,
+      }),
+    );
+    return (result.Contents?.length ?? 0) > 0;
+  }
+
   private fromPrefixedKey(
     provider: { uploadPrefix: string | null },
     prefixedKey: string,
