@@ -73,8 +73,8 @@ export function DownloadBox({ postId }: { postId: string }) {
       <DownloadLinkRow key={main.id} link={main} />
       {optional.length > 0 && (
         <div className="flex flex-col gap-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Tuỳ chọn tải về</p>
-          <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200 bg-white">
+          <p className="dl-optional-label text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Tuỳ chọn tải về</p>
+          <div className="dl-optional divide-y divide-zinc-100 rounded-lg border border-zinc-200 bg-white">
             {optional.map((link) => (
               <DownloadLinkRow key={link.id} link={link} compact />
             ))}
@@ -256,7 +256,7 @@ function DownloadLinkRow({ link, compact = false }: { link: DownloadLinkPublic; 
               type="button"
               onClick={handleUnlock}
               disabled={unlocking}
-              className="flex-none rounded-md border border-[#1d3557] px-3 py-1.5 text-xs font-semibold text-[#1d3557] hover:bg-[#1d3557]/5 disabled:opacity-50"
+              className="dl-mini-btn flex-none rounded-md border border-[#1d3557] px-3 py-1.5 text-xs font-semibold text-[#1d3557] hover:bg-[#1d3557]/5 disabled:opacity-50"
             >
               {unlocking ? "Đang xử lý..." : link.priceP > 0 ? `🔒 ${link.priceP} $P` : "⬇ Miễn phí"}
             </button>
@@ -276,10 +276,10 @@ function DownloadLinkRow({ link, compact = false }: { link: DownloadLinkPublic; 
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">
+    <div className="dl-card flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 flex-none items-center justify-center rounded-md bg-zinc-100 text-lg" aria-hidden>
+          <span className="dl-file-icon flex h-9 w-9 flex-none items-center justify-center rounded-md bg-zinc-100 text-lg" aria-hidden>
             📦
           </span>
           <div className="flex min-w-0 flex-col">
@@ -287,12 +287,12 @@ function DownloadLinkRow({ link, compact = false }: { link: DownloadLinkPublic; 
             <span className="text-xs text-zinc-400">{formatFileSize(link.sizeBytes)}</span>
           </div>
         </div>
-        <span className="flex-none rounded-full bg-[#1d3557] px-3 py-1 font-mono text-xs font-bold text-white">
+        <span className="dl-price flex-none rounded-full bg-[#1d3557] px-3 py-1 font-mono text-xs font-bold text-white">
           {link.priceP > 0 ? `${link.priceP} $P` : "Miễn phí"}
         </span>
       </div>
 
-      <div className="rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
+      <div className="dl-members rounded-lg border border-zinc-100 bg-zinc-50 px-3 py-2">
         <p className="text-[10px] uppercase tracking-wide text-zinc-400">Member đã tải</p>
         {link.downloaders.length === 0 ? (
           <p className="mt-1 text-xs text-zinc-400">Chưa có member nào tải file này.</p>
@@ -330,7 +330,7 @@ function DownloadLinkRow({ link, compact = false }: { link: DownloadLinkPublic; 
 function DownloadBoxShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="download-box-border rounded-xl p-[2px]">
-      <div className="flex flex-col gap-4 rounded-[calc(0.75rem-2px)] bg-gradient-to-br from-[#fff8ec] to-white p-5">
+      <div className="dl-shell flex flex-col gap-4 rounded-[calc(0.75rem-2px)] bg-gradient-to-br from-[#fff8ec] to-white p-5">
         {children}
       </div>
     </div>
@@ -340,13 +340,13 @@ function DownloadBoxShell({ children }: { children: React.ReactNode }) {
 function DownloadBoxIntro() {
   return (
     <div className="flex flex-col gap-1">
-      <span className="w-fit rounded-full bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+      <span className="dl-badge w-fit rounded-full bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
         Tải về siêu tốc
       </span>
-      <p className="text-base font-semibold text-zinc-900">
+      <p className="dl-title text-base font-semibold text-zinc-900">
         Bạn có thể tải về với một liên kết duy nhất bên dưới 🚀
       </p>
-      <ul className="mt-1 flex flex-col gap-0.5 text-xs text-zinc-500">
+      <ul className="dl-notes mt-1 flex flex-col gap-0.5 text-xs text-zinc-500">
         <li>➜ Liên kết tải trực tiếp.</li>
         <li>➜ Liên kết tải đơn luồng, tốc độ tải không giới hạn.</li>
       </ul>
