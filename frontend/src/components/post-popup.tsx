@@ -81,7 +81,7 @@ export function PostPopup() {
 
   return (
     <div
-      className="xmas-popup fixed bottom-4 right-4 z-40 w-72 animate-[post-popup-in_0.35s_ease-out] overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-xl"
+      className="theme-popup fixed bottom-4 right-4 z-40 w-72 animate-[post-popup-in_0.35s_ease-out] overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-xl"
       role="complementary"
       aria-label="Gợi ý bài viết"
     >
@@ -94,7 +94,7 @@ export function PostPopup() {
         <X size={14} strokeWidth={2} aria-hidden />
       </button>
       <Link href={`/bai-viet/${current.slug}`} className="flex flex-col" onClick={() => setVisible(false)}>
-        <div className="xmas-popup-image relative flex h-32 items-center justify-center overflow-hidden bg-zinc-100">
+        <div className="theme-popup-image relative flex h-32 items-center justify-center overflow-hidden bg-zinc-100">
           <ViewCountBadge count={current.viewCount} />
           {current.thumbnailUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -103,8 +103,8 @@ export function PostPopup() {
             <span className="font-mono text-xs text-zinc-400">khomanguon</span>
           )}
         </div>
-        <div className="xmas-popup-body flex flex-col gap-1 p-3">
-          <p className="xmas-popup-label text-[10px] font-semibold uppercase tracking-wide text-[#ff5da2]">
+        <div className="theme-popup-body flex flex-col gap-1 p-3">
+          <p className="theme-popup-label text-[10px] font-semibold uppercase tracking-wide text-brand-accent">
             Có thể bạn quan tâm
           </p>
           <Tooltip

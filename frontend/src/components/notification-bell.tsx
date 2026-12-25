@@ -84,9 +84,9 @@ export function NotificationBell({ enabled }: { enabled: boolean }) {
         className="relative flex items-center rounded-md px-2.5 py-1.5 text-zinc-200 hover:bg-white/10"
         aria-label="Thông báo"
       >
-        <Bell className="xmas-icon xmas-icon-bell" size={18} strokeWidth={1.75} aria-hidden />
+        <Bell className="theme-icon theme-icon-notification" size={18} strokeWidth={1.75} aria-hidden />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#ff5da2] px-1 text-[10px] font-semibold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-accent px-1 text-[10px] font-semibold text-white">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
@@ -100,7 +100,7 @@ export function NotificationBell({ enabled }: { enabled: boolean }) {
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="text-xs font-medium text-[#1d3557] hover:underline"
+                className="text-xs font-medium text-brand hover:underline"
               >
                 Đánh dấu tất cả đã đọc
               </button>

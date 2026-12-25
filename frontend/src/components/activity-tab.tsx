@@ -99,7 +99,7 @@ export function ActivityTab({ userId }: { userId: string }) {
               <Link
                 key={activity.id}
                 href={href}
-                className="flex items-center gap-3 rounded-md border border-zinc-200 bg-white p-3 hover:border-[#1d3557]"
+                className="flex items-center gap-3 rounded-md border border-zinc-200 bg-white p-3 hover:border-brand"
               >
                 {content}
               </Link>

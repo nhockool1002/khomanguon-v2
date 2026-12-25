@@ -12,7 +12,7 @@ export function FormField({
       {label}
       <input
         {...props}
-        className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+        className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
       />
     </label>
   );
@@ -48,7 +48,7 @@ export function SubmitButton({
     <button
       {...props}
       disabled={loading || props.disabled}
-      className="inline-flex items-center justify-center gap-1.5 rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#16294a] disabled:opacity-50"
+      className="inline-flex items-center justify-center gap-1.5 rounded-md bg-brand px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-brand-hover disabled:opacity-50"
     >
       {loading && <Loader2 size={15} strokeWidth={2} className="animate-spin" aria-hidden />}
       {loading ? "Đang xử lý..." : children}

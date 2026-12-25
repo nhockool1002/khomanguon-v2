@@ -139,7 +139,7 @@ export function EditorColorPicker({ editor, kind }: { editor: Editor; kind: Kind
                   setOpen(false);
                 }}
                 className={`h-6 w-6 rounded border transition-transform hover:scale-110 ${
-                  currentColor?.toLowerCase() === color ? "border-[#1d3557] ring-2 ring-[#1d3557]/40" : "border-zinc-300"
+                  currentColor?.toLowerCase() === color ? "border-brand ring-2 ring-brand/40" : "border-zinc-300"
                 }`}
                 style={{ backgroundColor: color }}
               />

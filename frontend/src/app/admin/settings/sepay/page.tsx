@@ -106,7 +106,7 @@ export default function AdminSepaySettingsPage() {
   }
 
   const inputClass =
-    "rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]";
+    "rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 
   if (loading || !user) {
     return <div className="px-8 py-16 text-center text-sm text-zinc-400">Đang tải...</div>;
@@ -268,7 +268,7 @@ export default function AdminSepaySettingsPage() {
         type="button"
         onClick={handleSave}
         disabled={saving}
-        className="w-fit rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+        className="w-fit rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
       >
         {saving ? "Đang lưu..." : "Lưu cấu hình"}
       </button>

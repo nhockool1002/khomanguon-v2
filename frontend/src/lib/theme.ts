@@ -1,11 +1,11 @@
+import { THEMES } from "@/themes/registry.generated";
+import { resolveThemes as pickThemes } from "@/themes/resolve";
+
 // Theme giao diện người xem tự chọn, lưu trong localStorage. Theme đang dùng nằm ở
 // <html data-theme="..."> — CSS của từng theme bám theo thuộc tính này (xem app/theme-christmas.css).
-export const THEMES = [
-  { id: "christmas", label: "🎄 Giáng Sinh" },
-  { id: "default", label: "☀️ Mặc định" },
-] as const;
-
-export type ThemeId = (typeof THEMES)[number]["id"];
+// Danh sách theme sinh từ thư mục src/themes/ (xem themes/README.md).
+export { THEMES };
+export type ThemeId = string;
 
 // Theme cho người chưa từng chọn (nếu CMS đang tắt theme này thì dùng theme đầu tiên còn bật).
 export const DEFAULT_THEME: ThemeId = "christmas";
@@ -13,14 +13,9 @@ export const DEFAULT_THEME: ThemeId = "christmas";
 const STORAGE_KEY = "kmn-theme";
 const CHANGE_EVENT = "kmn-theme-change";
 
-// Danh sách theme CMS đang bật (bỏ id lạ; trống thì coi như bật hết).
+// Danh sách theme người xem được chọn theo cấu hình CMS.
 export function resolveThemes(enabled: readonly string[] | undefined) {
-  const list = THEMES.filter((t) => enabled?.includes(t.id));
-  const themes = list.length > 0 ? list : [...THEMES];
-  const fallback: ThemeId = themes.some((t) => t.id === DEFAULT_THEME)
-    ? DEFAULT_THEME
-    : themes[0].id;
-  return { themes, fallback };
+  return pickThemes(THEMES, enabled, DEFAULT_THEME);
 }
 
 // Chạy đồng bộ trong <head> trước lần vẽ đầu tiên để không nháy theme (xem layout.tsx).
@@ -48,6 +43,21 @@ export function setTheme(theme: ThemeId) {
     // Trình duyệt chặn localStorage — vẫn đổi được theme cho lần xem này.
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
+// Trang 404 (notFound) được React dựng lại cả <html> ở phía trình duyệt, ghi đè data-theme mà
+// script trong <head> đã đặt — áp lại lựa chọn đã lưu sau khi mount.
+export function restoreTheme() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) return;
+    const theme = toThemeId(stored);
+    if (document.documentElement.dataset.theme === theme) return;
+    document.documentElement.dataset.theme = theme;
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  } catch {
+    // Trình duyệt chặn localStorage — giữ theme mặc định.
+  }
 }
 
 export function subscribeTheme(onChange: () => void) {

@@ -37,7 +37,7 @@ function VerifyEmailContent() {
           <SuccessBanner message={message} />
           <Link
             href="/tai-khoan"
-            className="text-center text-sm text-[#1d3557] hover:underline"
+            className="text-center text-sm text-brand hover:underline"
           >
             Vào trang tài khoản
           </Link>

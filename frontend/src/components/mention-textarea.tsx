@@ -5,7 +5,7 @@ import { apiFetch } from "@/lib/api";
 import type { UserSearchResult } from "@/lib/types";
 
 const DEFAULT_CLASSNAME =
-  "w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]";
+  "w-full rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 
 // Textarea gõ "@" hiện dropdown gợi ý user (GET /users/search) — chọn xong chèn token
 // "@[Tên hiển thị](userId)" vào đúng vị trí đang gõ dở. Backend chỉ tạo thông báo mention khi
@@ -99,7 +99,7 @@ export function MentionTextarea({
               onClick={() => selectUser(u)}
               className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-zinc-50"
             >
-              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#2b3f5c] text-[10px] uppercase text-white">
+              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand-alt text-[10px] uppercase text-white">
                 {u.displayName.charAt(0)}
               </span>
               {u.displayName}

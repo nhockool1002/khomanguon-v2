@@ -61,7 +61,7 @@ export function OnlineUsers() {
   return (
     <section className="online-users mx-auto w-full max-w-6xl px-4 py-4 sm:px-6" aria-label="Đang online">
       <div className="online-users-card rounded-lg border border-zinc-200 bg-white p-4 pr-14">
-        <h2 className="online-users-title flex items-center gap-2 text-sm font-semibold text-[#1d3557]">
+        <h2 className="online-users-title flex items-center gap-2 text-sm font-semibold text-brand">
           <span className="online-users-dot h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
           {data.total} người đang online
         </h2>

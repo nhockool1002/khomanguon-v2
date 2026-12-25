@@ -83,13 +83,13 @@ export function ProfileMessages({ profileUserId }: { profileUserId: string }) {
             placeholder="Để lại lời nhắn..."
             rows={2}
             maxLength={500}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
           <div>
             <button
               type="submit"
               disabled={submitting || !content.trim()}
-              className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+              className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
             >
               Gửi lời nhắn
             </button>
@@ -97,7 +97,7 @@ export function ProfileMessages({ profileUserId }: { profileUserId: string }) {
         </form>
       ) : (
         <p className="text-sm text-zinc-500">
-          <Link href="/dang-nhap" className="font-medium text-[#1d3557] hover:underline">
+          <Link href="/dang-nhap" className="font-medium text-brand hover:underline">
             Đăng nhập
           </Link>{" "}
           để để lại lời nhắn.
@@ -115,7 +115,7 @@ export function ProfileMessages({ profileUserId }: { profileUserId: string }) {
           return (
             <div key={m.id} className="rounded-md border border-zinc-200 p-3 text-sm">
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-mono text-xs text-[#5c6370]">
+                <div className="flex items-center gap-2 font-mono text-xs text-brand-muted">
                   <StyledUserName
                     styleRoleSlug={m.author.styleRoleSlug}
                     userId={m.author.id}

@@ -113,7 +113,7 @@ export function MaintenanceIllustration({ size = 220 }: { size?: number }) {
       </g>
 
       {/* Cờ lê — thân bo tròn nghiêng 45°, 2 đầu hình lục giác rỗng đơn giản hoá bằng vòng tròn.
-          Màu sáng (#e4e4e7) để nổi trên cả nền trang tối (bg-[#16181d]) lẫn nền sáng (light mode). */}
+          Màu sáng (#e4e4e7) để nổi trên cả nền trang tối (bg-brand-dark) lẫn nền sáng (light mode). */}
       <g transform="rotate(-40 120 118)">
         <rect x="86" y="112" width="68" height="12" rx="6" fill="#e4e4e7" />
         <circle cx="82" cy="118" r="16" fill="none" stroke="#e4e4e7" strokeWidth={9} />

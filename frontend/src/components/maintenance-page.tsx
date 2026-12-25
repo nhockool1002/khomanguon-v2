@@ -8,7 +8,7 @@ import { MaintenanceIllustration } from "./maintenance-illustration";
 // được maintenance-gate.tsx miễn trừ.
 export function MaintenancePage({ message }: { message: string }) {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#16181d] px-6 py-16 text-center text-white">
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-brand-dark px-6 py-16 text-center text-white">
       <MaintenanceIllustration size={200} />
       <div className="flex items-center gap-2">
         <LogoMark size={28} />

@@ -1,0 +1,28 @@
+/*
+ * THEME MẪU — chép cả thư mục này thành themes/<id>/, đổi mọi "_mau" bên dưới thành <id>.
+ * Mọi selector phải bắt đầu bằng [data-theme="<id>"] (test sẽ báo lỗi nếu thiếu).
+ * Ảnh đặt ở public/themes/<id>/, keyframes đặt tên <id>-... Danh sách móc: themes/README.md.
+ */
+
+/* 1. Bảng màu — thường chỉ cần sửa phần này là đã ra theme mới. */
+[data-theme="_mau"] {
+  --background: #ffffff;
+  --theme-brand: #1d3557;          /* nút, link, tiêu đề */
+  --theme-brand-hover: #16294a;
+  --theme-brand-alt: #2b3f5c;      /* avatar, màu phụ */
+  --theme-brand-accent: #ff5da2;   /* gradient nhấn (đầu) */
+  --theme-brand-accent-2: #ffcf3f; /* gradient nhấn (cuối) */
+}
+
+/* 2. Header, footer (tuỳ chọn). */
+[data-theme="_mau"] .site-header {
+  background: #16181d;
+}
+[data-theme="_mau"] .site-footer {
+  background: #ffffff;
+}
+
+/* 3. Trang trí treo dưới header (tuỳ chọn): bật .theme-decor rồi định vị từng .theme-item.
+[data-theme="_mau"] .theme-decor { display: block; position: absolute; inset: 0; pointer-events: none; }
+[data-theme="_mau"] .theme-item { position: absolute; width: 36px; height: 36px; }
+*/

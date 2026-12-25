@@ -116,7 +116,7 @@ export default function CloudFilesPage() {
                 onClick={() => setProviderId(p.id)}
                 className={`border-b-2 px-3 py-2 ${
                   providerId === p.id
-                    ? "border-[#1d3557] font-semibold text-[#1d3557]"
+                    ? "border-brand font-semibold text-brand"
                     : "border-transparent text-zinc-500 hover:text-zinc-700"
                 }`}
               >
@@ -153,13 +153,13 @@ export default function CloudFilesPage() {
               value={prefix}
               onChange={(e) => setPrefix(e.target.value)}
               placeholder="Lọc theo thư mục con (vd: posts/2026/06)"
-              className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+              className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             />
             <button
               type="button"
               onClick={loadFiles}
               disabled={fetching}
-              className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+              className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
             >
               {fetching ? "Đang tải..." : "Tải danh sách"}
             </button>
@@ -233,7 +233,7 @@ export default function CloudFilesPage() {
                           <button
                             type="button"
                             onClick={() => handleCopyKey(f.key)}
-                            className="rounded px-2 py-1 text-xs font-medium text-[#1d3557] hover:bg-zinc-100"
+                            className="rounded px-2 py-1 text-xs font-medium text-brand hover:bg-zinc-100"
                           >
                             Copy key
                           </button>

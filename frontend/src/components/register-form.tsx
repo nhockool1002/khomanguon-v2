@@ -65,7 +65,7 @@ export function RegisterForm() {
       </SubmitButton>
       <p className="text-center text-sm text-zinc-500">
         Đã có tài khoản?{" "}
-        <Link href="/dang-nhap" className="text-[#1d3557] hover:underline">
+        <Link href="/dang-nhap" className="text-brand hover:underline">
           Đăng nhập
         </Link>
       </p>

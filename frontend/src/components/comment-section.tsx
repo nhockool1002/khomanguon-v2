@@ -149,8 +149,8 @@ export function CommentSection({
   }
 
   return (
-    <section className="xmas-widget xmas-comments flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">
-      <div className="xmas-widget-title flex items-center justify-between gap-2">
+    <section className="theme-widget theme-comments flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">
+      <div className="theme-widget-title flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -184,7 +184,7 @@ export function CommentSection({
                       setSortMenuOpen(false);
                     }}
                     className={`block w-full px-3 py-2 text-left hover:bg-zinc-50 ${
-                      activeSort === value ? "font-semibold text-[#1d3557]" : "text-zinc-700"
+                      activeSort === value ? "font-semibold text-brand" : "text-zinc-700"
                     }`}
                   >
                     {value === "newest" ? "Mới nhất" : "Cũ nhất"}
@@ -214,7 +214,7 @@ export function CommentSection({
             <button
               type="submit"
               disabled={submitting || !content.trim()}
-              className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+              className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
             >
               Gửi bình luận
             </button>
@@ -222,7 +222,7 @@ export function CommentSection({
         </form>
       ) : (
         <p className="text-sm text-zinc-500">
-          <Link href="/dang-nhap" className="font-medium text-[#1d3557] hover:underline">
+          <Link href="/dang-nhap" className="font-medium text-brand hover:underline">
             Đăng nhập
           </Link>{" "}
           để bình luận.
@@ -359,11 +359,11 @@ function CommentItem({
             ? "border-red-200 bg-red-50"
             : node.status === "PENDING"
               ? "border-amber-200 bg-amber-50"
-              : "xmas-comment border-zinc-200 bg-white"
+              : "theme-comment border-zinc-200 bg-white"
         }`}
       >
-        <div className="flex items-center gap-2 font-mono text-xs text-[#5c6370]">
-          <span className="xmas-hat flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] text-[10px] uppercase text-white">
+        <div className="flex items-center gap-2 font-mono text-xs text-brand-muted">
+          <span className="theme-avatar flex h-6 w-6 items-center justify-center rounded-full bg-brand-alt text-[10px] uppercase text-white">
             {node.user.displayName.charAt(0)}
           </span>
           <StyledUserName
@@ -376,7 +376,7 @@ function CommentItem({
           <span>·</span>
           <span>{formatDate(node.createdAt)}</span>
           {node.pinned && (
-            <span className="rounded-full bg-[#1d3557] px-2 py-0.5 text-white">Đã ghim</span>
+            <span className="rounded-full bg-brand px-2 py-0.5 text-white">Đã ghim</span>
           )}
           {node.status !== "PUBLISHED" && (
             <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-zinc-600">
@@ -392,7 +392,7 @@ function CommentItem({
             onClick={() => onLike(node.id)}
             disabled={!currentUserId}
             className={`font-medium disabled:opacity-40 ${
-              node.likedByMe ? "text-[#ff5da2]" : "text-zinc-500 hover:text-zinc-700"
+              node.likedByMe ? "text-brand-accent" : "text-zinc-500 hover:text-zinc-700"
             }`}
           >
             {node.likedByMe ? "♥" : "♡"} Thích {node.likeCount > 0 && `(${node.likeCount})`}
@@ -428,7 +428,7 @@ function CommentItem({
               <button
                 type="button"
                 onClick={() => onPin(node.id, !node.pinned)}
-                className="rounded px-2 py-1 font-medium text-[#1d3557] hover:bg-zinc-100 hover:underline"
+                className="rounded px-2 py-1 font-medium text-brand hover:bg-zinc-100 hover:underline"
               >
                 {node.pinned ? "Bỏ ghim" : "Ghim"}
               </button>
@@ -465,7 +465,7 @@ function CommentItem({
             <button
               type="submit"
               disabled={submitting || !replyContent.trim()}
-              className="rounded-md bg-[#1d3557] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+              className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-50"
             >
               Gửi trả lời
             </button>

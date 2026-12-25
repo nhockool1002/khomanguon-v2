@@ -232,7 +232,7 @@ export default function AdminRolesPage() {
               onClick={() => selectRole(role)}
               className={`flex items-center gap-2 rounded-md px-3 py-2 text-left text-sm ${
                 selectedId === role.id
-                  ? "bg-[#1d3557] text-white"
+                  ? "bg-brand text-white"
                   : "text-zinc-700 hover:bg-zinc-100"
               }`}
             >
@@ -246,7 +246,7 @@ export default function AdminRolesPage() {
           <button
             type="button"
             onClick={startNewRole}
-            className="mt-2 rounded-md px-3 py-2 text-left text-sm font-medium text-[#1d3557] hover:bg-zinc-100"
+            className="mt-2 rounded-md px-3 py-2 text-left text-sm font-medium text-brand hover:bg-zinc-100"
           >
             + Tạo role tuỳ chỉnh
           </button>
@@ -262,14 +262,14 @@ export default function AdminRolesPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   disabled={selectedRole?.isSystem}
-                  className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557] disabled:bg-zinc-100"
+                  className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand disabled:bg-zinc-100"
                 />
               </label>
               <button
                 type="button"
                 onClick={handleSave}
                 disabled={saving}
-                className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+                className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {saving ? "Đang lưu..." : "Lưu quyền"}
               </button>
@@ -295,7 +295,7 @@ export default function AdminRolesPage() {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder={name}
-                    className="w-56 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+                    className="w-56 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                   />
                 </label>
                 <label className="flex flex-col gap-1 text-sm text-zinc-700">
@@ -323,7 +323,7 @@ export default function AdminRolesPage() {
                   <select
                     value={fontFamily}
                     onChange={(e) => setFontFamily(e.target.value)}
-                    className="w-44 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+                    className="w-44 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                   >
                     <option value="">Mặc định</option>
                     {FONT_OPTIONS.map((f) => (
@@ -375,7 +375,7 @@ export default function AdminRolesPage() {
                       value={cooldownDaysValue}
                       disabled={cooldownUnlimited}
                       onChange={(e) => setCooldownDaysValue(Number(e.target.value) || 1)}
-                      className="w-24 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557] disabled:bg-zinc-100"
+                      className="w-24 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand disabled:bg-zinc-100"
                     />
                     <span className="text-zinc-500">ngày</span>
                   </div>
@@ -396,7 +396,7 @@ export default function AdminRolesPage() {
                     max={2000}
                     value={titleMaxLength}
                     onChange={(e) => setTitleMaxLength(Number(e.target.value) || 10)}
-                    className="w-24 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+                    className="w-24 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                   />
                 </label>
                 <label className="flex items-center gap-1.5 text-sm text-zinc-700">

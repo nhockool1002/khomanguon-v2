@@ -35,7 +35,7 @@ export default async function CategoryPage({
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-8">
       <nav className="flex items-center gap-1.5 font-mono text-xs text-zinc-500">
-        <Link href="/" className="hover:text-[#1d3557]">
+        <Link href="/" className="hover:text-brand">
           Trang chủ
         </Link>
         <span>/</span>
@@ -55,8 +55,8 @@ export default async function CategoryPage({
               href={`/danh-muc/${c.slug}`}
               className={`rounded-full border px-2.5 py-1 font-mono text-xs ${
                 c.slug === slug
-                  ? "border-[#1d3557] bg-[#1d3557] text-white"
-                  : "border-zinc-200 text-zinc-600 hover:border-[#1d3557] hover:text-[#1d3557]"
+                  ? "border-brand bg-brand text-white"
+                  : "border-zinc-200 text-zinc-600 hover:border-brand hover:text-brand"
               }`}
             >
               {c.name}

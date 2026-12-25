@@ -138,7 +138,7 @@ export default function AdminSlidersPage() {
           type="button"
           onClick={handleCreate}
           disabled={creating}
-          className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
         >
           + Tạo slider mới
         </button>
@@ -186,7 +186,7 @@ export default function AdminSlidersPage() {
                 <button
                   type="button"
                   onClick={() => setSelected(slider)}
-                  className="rounded px-2 py-0.5 text-xs font-medium text-[#1d3557] hover:bg-zinc-100"
+                  className="rounded px-2 py-0.5 text-xs font-medium text-brand hover:bg-zinc-100"
                 >
                   sửa
                 </button>
@@ -268,7 +268,7 @@ function SliderEditPanel({
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
       </label>
 
@@ -278,7 +278,7 @@ function SliderEditPanel({
           <select
             value={bulletStyle}
             onChange={(e) => setBulletStyle(e.target.value as SliderBulletStyle)}
-            className="w-48 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="w-48 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           >
             {(Object.keys(BULLET_STYLE_LABEL) as SliderBulletStyle[]).map((key) => (
               <option key={key} value={key}>
@@ -293,7 +293,7 @@ function SliderEditPanel({
           <select
             value={transitionStyle}
             onChange={(e) => setTransitionStyle(e.target.value as SliderTransitionStyle)}
-            className="w-48 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="w-48 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           >
             {(Object.keys(TRANSITION_STYLE_LABEL) as SliderTransitionStyle[]).map((key) => (
               <option key={key} value={key}>
@@ -326,7 +326,7 @@ function SliderEditPanel({
               step={100}
               value={autoplayDelayMs}
               onChange={(e) => setAutoplayDelayMs(Math.max(500, Number(e.target.value) || 500))}
-              className="w-28 rounded-md border border-zinc-300 px-3 py-1.5 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+              className="w-28 rounded-md border border-zinc-300 px-3 py-1.5 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             />
           </label>
         )}
@@ -341,7 +341,7 @@ function SliderEditPanel({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
         >
           {saving ? "Đang lưu..." : "Lưu"}
         </button>

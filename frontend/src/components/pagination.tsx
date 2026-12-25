@@ -36,7 +36,7 @@ export function Pagination({
           href={buildHref(p)}
           className={`rounded-md px-2.5 py-1 ${
             p === page
-              ? "bg-[#1d3557] text-white"
+              ? "bg-brand text-white"
               : "text-zinc-600 hover:bg-zinc-100"
           }`}
         >

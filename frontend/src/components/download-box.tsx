@@ -32,7 +32,7 @@ export function DownloadBox({ postId }: { postId: string }) {
       <DownloadBoxShell>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <DownloadBoxIntro />
-          <div className="flex flex-col items-end gap-1 rounded-lg bg-[#1d3557] px-4 py-2 text-white">
+          <div className="flex flex-col items-end gap-1 rounded-lg bg-brand px-4 py-2 text-white">
             <span className="text-[10px] uppercase tracking-wide text-zinc-300">Chi phí mở khoá</span>
             <span className="font-mono text-lg font-bold">—</span>
           </div>
@@ -209,14 +209,14 @@ function DownloadLinkRow({ link, compact = false }: { link: DownloadLinkPublic; 
             rows={2}
             maxLength={500}
             placeholder="Mô tả lỗi (tuỳ chọn) — vd: link die, tải chậm, sai file..."
-            className="rounded-md border border-zinc-300 px-3 py-2 text-xs outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-xs outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
           {reportError && <p className="text-xs text-red-600">{reportError}</p>}
           <div className="flex items-center gap-2">
             <button
               type="submit"
               disabled={reporting}
-              className="rounded-md bg-[#1d3557] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+              className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
             >
               {reporting ? "Đang gửi..." : "Gửi báo cáo"}
             </button>
@@ -256,7 +256,7 @@ function DownloadLinkRow({ link, compact = false }: { link: DownloadLinkPublic; 
               type="button"
               onClick={handleUnlock}
               disabled={unlocking}
-              className="dl-mini-btn flex-none rounded-md border border-[#1d3557] px-3 py-1.5 text-xs font-semibold text-[#1d3557] hover:bg-[#1d3557]/5 disabled:opacity-50"
+              className="dl-mini-btn flex-none rounded-md border border-brand px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand/5 disabled:opacity-50"
             >
               {unlocking ? "Đang xử lý..." : link.priceP > 0 ? `🔒 ${link.priceP} $P` : "⬇ Miễn phí"}
             </button>
@@ -287,7 +287,7 @@ function DownloadLinkRow({ link, compact = false }: { link: DownloadLinkPublic; 
             <span className="text-xs text-zinc-400">{formatFileSize(link.sizeBytes)}</span>
           </div>
         </div>
-        <span className="dl-price flex-none rounded-full bg-[#1d3557] px-3 py-1 font-mono text-xs font-bold text-white">
+        <span className="dl-price flex-none rounded-full bg-brand px-3 py-1 font-mono text-xs font-bold text-white">
           {link.priceP > 0 ? `${link.priceP} $P` : "Miễn phí"}
         </span>
       </div>
@@ -340,7 +340,7 @@ function DownloadBoxShell({ children }: { children: React.ReactNode }) {
 function DownloadBoxIntro() {
   return (
     <div className="flex flex-col gap-1">
-      <span className="dl-badge w-fit rounded-full bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+      <span className="dl-badge w-fit rounded-full bg-gradient-to-r from-brand-accent to-brand-accent-2 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
         Tải về siêu tốc
       </span>
       <p className="dl-title text-base font-semibold text-zinc-900">

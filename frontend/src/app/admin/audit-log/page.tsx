@@ -93,7 +93,7 @@ export default function AuditLogPage() {
             setPage(1);
             setActionFilter(e.target.value as AuditAction | "");
           }}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         >
           <option value="">Tất cả</option>
           {(Object.keys(ACTION_LABEL) as AuditAction[]).map((key) => (

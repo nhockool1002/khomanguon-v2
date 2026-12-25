@@ -37,7 +37,7 @@ function UnsubscribeContent() {
         <div className="flex flex-col gap-4">
           <ErrorBanner message={error} />
           <SuccessBanner message={message} />
-          <Link href="/" className="text-center text-sm text-[#1d3557] hover:underline">
+          <Link href="/" className="text-center text-sm text-brand hover:underline">
             Về trang chủ
           </Link>
         </div>

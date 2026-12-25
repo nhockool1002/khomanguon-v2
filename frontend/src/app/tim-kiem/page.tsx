@@ -24,7 +24,7 @@ export default async function SearchPage({
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-8">
       <nav className="flex items-center gap-1.5 font-mono text-xs text-zinc-500">
-        <Link href="/" className="hover:text-[#1d3557]">
+        <Link href="/" className="hover:text-brand">
           Trang chủ
         </Link>
         <span>/</span>
@@ -37,11 +37,11 @@ export default async function SearchPage({
           name="q"
           defaultValue={query}
           placeholder="Tìm kiếm bài viết..."
-          className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
         <button
           type="submit"
-          className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a]"
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover"
         >
           Tìm
         </button>

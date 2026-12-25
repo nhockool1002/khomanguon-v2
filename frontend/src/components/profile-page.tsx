@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeDecor } from "@/components/theme-decor";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -71,8 +72,8 @@ export function ProfilePage({
   }, [loading, user, isOwnProfile, profileId]);
 
   return (
-    <main data-tab={effectiveTab} className="xmas-profile mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
-      <div className="xmas-tabs flex gap-1 overflow-x-auto border-b border-zinc-200 font-mono text-sm">
+    <main data-tab={effectiveTab} className="theme-profile mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
+      <div className="theme-tabs flex gap-1 overflow-x-auto border-b border-zinc-200 font-mono text-sm">
         <TabButton active={tab === "ho-so"} onClick={() => setTab("ho-so")}>
           Hồ sơ
         </TabButton>
@@ -125,7 +126,7 @@ function TabButton({
       data-active={active}
       className={`border-b-2 px-3 py-2 ${
         active
-          ? "border-[#1d3557] font-semibold text-[#1d3557]"
+          ? "border-brand font-semibold text-brand"
           : "border-transparent text-zinc-500 hover:text-zinc-700"
       }`}
     >
@@ -152,9 +153,9 @@ function ProfileTab({
 }) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="xmas-profile-hero flex items-center gap-4 rounded-lg border border-zinc-200 bg-white p-5">
-        <span className="xmas-hat flex-none">
-          <span className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2b3f5c] text-2xl uppercase text-white">
+      <div className="theme-profile-hero flex items-center gap-4 rounded-lg border border-zinc-200 bg-white p-5">
+        <span className="theme-avatar flex-none">
+          <span className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-full bg-brand-alt text-2xl uppercase text-white">
             {profile.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -167,9 +168,7 @@ function ProfileTab({
             )}
           </span>
         </span>
-        <span className="xmas-decor" aria-hidden>
-          <span className="xmas-santa" />
-        </span>
+        <ThemeDecor area="profile" items={1} />
         <div className="flex flex-col gap-1">
           <StyledUserName
             styleRoleSlug={profile.styleRoleSlug}
@@ -422,7 +421,7 @@ function AccountInfoTab({ onSaved }: { onSaved: () => Promise<void> }) {
             value={profile.primaryRoleSlug ?? ""}
             onChange={(e) => handleStyleRoleChange(e.target.value)}
             disabled={savingStyleRole}
-            className="rounded-md border border-zinc-300 px-2 py-1.5 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557] disabled:opacity-50"
+            className="rounded-md border border-zinc-300 px-2 py-1.5 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand disabled:opacity-50"
           >
             {profile.styleRoles.map((r) => (
               <option key={r.slug} value={r.slug}>
@@ -500,14 +499,14 @@ function AccountInfoTab({ onSaved }: { onSaved: () => Promise<void> }) {
               onChange={(e) => setTitle(e.target.value)}
               rows={2}
               disabled={!profile.canChangeTitle}
-              className="rounded-md border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557] disabled:bg-zinc-100"
+              className="rounded-md border border-zinc-300 px-3 py-2 font-mono text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand disabled:bg-zinc-100"
             />
           ) : (
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               disabled={!profile.canChangeTitle}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557] disabled:bg-zinc-100"
+              className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand disabled:bg-zinc-100"
             />
           )}
         </label>
@@ -526,7 +525,7 @@ function AccountInfoTab({ onSaved }: { onSaved: () => Promise<void> }) {
             maxLength={280}
             onChange={(e) => setBio(e.target.value)}
             rows={3}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
         </label>
         <div>
@@ -556,7 +555,7 @@ function ToggleSwitch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50 ${
-        checked ? "bg-[#1d3557]" : "bg-zinc-300"
+        checked ? "bg-brand" : "bg-zinc-300"
       }`}
     >
       <span

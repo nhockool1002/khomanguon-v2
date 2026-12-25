@@ -1,0 +1,187 @@
+/* Theme Tết — bảng màu đỏ son, vàng kim, giấy đỏ. Icon Fluent Emoji (MIT). */
+[data-theme="tet"] {
+  --background: #fff8ec;
+  --theme-brand: #a3121b;
+  --theme-brand-hover: #7f0d14;
+  --theme-brand-alt: #c4122f;
+  --theme-brand-accent: #e0242f;
+  --theme-brand-accent-2: #f5b301;
+}
+[data-theme="tet"] .from-brand-accent.text-brand {
+  --tw-gradient-from: #ffe9a3;
+  --tw-gradient-to: #f5b301;
+  color: #5c0a0f;
+}
+
+/* ── Header, lồng đèn ────────────────────────────────────────────── */
+[data-theme="tet"] .site-header {
+  position: relative;
+  margin-bottom: 40px;
+  background: linear-gradient(120deg, #7f0d14, #c4122f 50%, #7f0d14);
+  border-bottom: 4px solid #f5b301;
+}
+[data-theme="tet"] .theme-decor {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+[data-theme="tet"] .theme-item {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: url("/themes/tet/lantern.png") center / contain no-repeat;
+  filter: drop-shadow(0 3px 5px rgba(122, 12, 20, 0.4));
+  transform-origin: 50% 0;
+  animation: tet-swing 3.2s ease-in-out infinite;
+}
+[data-theme="tet"] .theme-decor-header {
+  top: 100%;
+  bottom: auto;
+  height: 0;
+  z-index: 11;
+}
+[data-theme="tet"] .theme-decor-header > * { top: 0; }
+[data-theme="tet"] .theme-decor-header > :nth-child(1) { left: 3%; }
+[data-theme="tet"] .theme-decor-header > :nth-child(2) { left: 25%; animation-delay: -0.8s; }
+[data-theme="tet"] .theme-decor-header > :nth-child(3) {
+  left: calc(50% - 20px);
+  background-image: url("/themes/tet/firecracker.png");
+}
+[data-theme="tet"] .theme-decor-header > :nth-child(4) { right: 25%; animation-delay: -1.6s; }
+[data-theme="tet"] .theme-decor-header > :nth-child(5) { right: 3%; animation-delay: -2.4s; }
+@keyframes tet-swing {
+  0%, 100% { transform: rotate(9deg); }
+  50% { transform: rotate(-9deg); }
+}
+
+/* Logo viền vàng, cài hoa mai góc trên và hoa đào góc dưới. */
+[data-theme="tet"] .site-logo {
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #f5b301;
+}
+[data-theme="tet"] .site-logo::before,
+[data-theme="tet"] .site-logo::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: url("/themes/tet/mai.png") center / contain no-repeat;
+}
+[data-theme="tet"] .site-logo::after {
+  top: -9px;
+  right: -9px;
+  width: 19px;
+  height: 19px;
+}
+[data-theme="tet"] .site-logo::before {
+  bottom: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+  background-image: url("/themes/tet/dao.png");
+}
+
+/* ── Banner, footer, thẻ bài viết ────────────────────────────────── */
+[data-theme="tet"] .site-hero {
+  box-shadow: 0 0 0 3px #f5b301, 0 10px 30px rgba(122, 12, 20, 0.2);
+}
+[data-theme="tet"] .site-footer {
+  background: #7f0d14;
+  border-color: #f5b301;
+  color: #ffe9c2;
+}
+[data-theme="tet"] :is(.post-card, .download-box-border) {
+  position: relative;
+}
+[data-theme="tet"] :is(.post-card, .download-box-border)::after {
+  content: "";
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  background: url("/themes/tet/mai.png") center / contain no-repeat;
+}
+[data-theme="tet"] .post-card:nth-child(even)::after {
+  background-image: url("/themes/tet/dao.png");
+}
+[data-theme="tet"] .view-badge {
+  background: #a3121b;
+  color: #ffe9a3;
+  box-shadow: 0 0 0 1.5px #f5b301;
+}
+
+/* ── Ảnh bìa, avatar ─────────────────────────────────────────────── */
+[data-theme="tet"] .post-cover {
+  position: relative;
+  padding: 8px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #c4122f, #f5b301, #c4122f);
+}
+[data-theme="tet"] .post-cover .theme-item:nth-child(1) { left: -12px; top: -8px; }
+[data-theme="tet"] .post-cover .theme-item:nth-child(2) { right: -12px; top: -8px; animation-delay: -1.6s; }
+[data-theme="tet"] .post-cover .theme-item:nth-child(3) {
+  right: -8px;
+  bottom: -14px;
+  width: 56px;
+  height: 56px;
+  background-image: url("/themes/tet/lixi.png");
+}
+[data-theme="tet"] .theme-decor-profile > * {
+  top: 8px;
+  right: 14px;
+}
+
+/* ── Widget, tag, bình luận, popup, online ───────────────────────── */
+[data-theme="tet"] :is(.theme-widget, .theme-popup, .online-users-card, .theme-profile-hero) {
+  position: relative;
+  border: 2px solid #f5b301;
+  border-radius: 14px;
+  background: #fffdf5;
+  box-shadow: 0 8px 22px rgba(122, 12, 20, 0.14);
+}
+[data-theme="tet"] .theme-popup {
+  position: fixed;
+}
+[data-theme="tet"] .theme-widget-title {
+  border-radius: 8px;
+  border-bottom: 3px solid #f5b301;
+  padding: 0.6rem 0.75rem;
+  background: linear-gradient(120deg, #a3121b, #c4122f);
+  color: #ffe9a3;
+}
+[data-theme="tet"] .theme-comments .theme-widget-title button {
+  color: #ffe9a3;
+}
+[data-theme="tet"] .theme-chip.theme-chip {
+  border-color: #f5b301;
+  background: #a3121b;
+  color: #ffe9a3;
+}
+[data-theme="tet"] .theme-comment {
+  border-left: 5px solid #c4122f;
+  background: #fffdf5;
+}
+
+/* ── Icon header ─────────────────────────────────────────────────── */
+[data-theme="tet"] svg.theme-icon-topup {
+  background: url("/themes/tet/lixi.png") center / contain no-repeat;
+  width: 24px;
+  height: 24px;
+}
+[data-theme="tet"] svg.theme-icon-topup > * {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  [data-theme="tet"] .theme-decor-header > :nth-child(2),
+  [data-theme="tet"] .theme-decor-header > :nth-child(4) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="tet"] .theme-item {
+    animation: none !important;
+  }
+}

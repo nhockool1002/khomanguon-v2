@@ -2,7 +2,7 @@
 export function GradientUnderline({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`h-[3px] w-16 rounded-sm bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] ${className}`}
+      className={`h-[3px] w-16 rounded-sm bg-gradient-to-r from-brand-accent to-brand-accent-2 ${className}`}
     />
   );
 }

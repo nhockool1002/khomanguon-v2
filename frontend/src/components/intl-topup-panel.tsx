@@ -28,7 +28,7 @@ const STATUS_TONE: Record<IntlTopupStatus, string> = {
 };
 
 const inputClass =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]";
+  "rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 
 function formatExpiry(expiresAt: string): string {
   return new Date(expiresAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
@@ -167,14 +167,14 @@ export function IntlTopupPanel() {
 
         {active ? (
           <div className="flex flex-col gap-3">
-            <div className="rounded-md border border-[#1d3557]/30 bg-[#1d3557]/5 p-3">
+            <div className="rounded-md border border-brand/30 bg-brand/5 p-3">
               <p className="text-xs uppercase tracking-wide text-zinc-500">Your reference code</p>
               <div className="flex items-center gap-2">
-                <span className="select-all font-mono text-2xl font-bold text-[#1d3557]">{active.code}</span>
+                <span className="select-all font-mono text-2xl font-bold text-brand">{active.code}</span>
                 <button
                   type="button"
                   onClick={() => copyCode(active.code)}
-                  className="flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-[#1d3557] hover:bg-white"
+                  className="flex items-center gap-1 rounded px-2 py-1 text-xs font-medium text-brand hover:bg-white"
                 >
                   <Copy size={12} aria-hidden /> {copied ? "Copied" : "Copy"}
                 </button>
@@ -222,7 +222,7 @@ export function IntlTopupPanel() {
                 type="button"
                 onClick={handleClaimPaid}
                 disabled={busy || !payerEmail.trim()}
-                className="flex-1 rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+                className="flex-1 rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {busy ? "Submitting..." : "I have paid"}
               </button>
@@ -251,10 +251,10 @@ export function IntlTopupPanel() {
                     type="button"
                     onClick={() => setPackageId(pkg.id)}
                     className={`flex min-h-[80px] flex-col items-center justify-center gap-1 rounded-lg border px-2 py-3 text-center transition-colors ${
-                      selected ? "border-[#1d3557] bg-[#1d3557]/5" : "border-zinc-200 hover:border-[#1d3557]/40"
+                      selected ? "border-brand bg-brand/5" : "border-zinc-200 hover:border-brand/40"
                     }`}
                   >
-                    <span className="font-mono text-base font-bold text-[#1d3557]">${pkg.amountUsd}</span>
+                    <span className="font-mono text-base font-bold text-brand">${pkg.amountUsd}</span>
                     <span className="font-mono text-sm font-semibold text-emerald-600">
                       +{pkg.amountP.toLocaleString("en-US")} $P
                     </span>
@@ -278,7 +278,7 @@ export function IntlTopupPanel() {
               type="button"
               onClick={handleCreate}
               disabled={busy || !packageId || !acceptTerms}
-              className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+              className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
             >
               {busy ? "Creating..." : "Get reference code"}
             </button>
@@ -315,7 +315,7 @@ export function IntlTopupPanel() {
                     <button
                       type="button"
                       onClick={() => setActiveId(o.id)}
-                      className="text-xs font-medium text-[#1d3557] hover:underline"
+                      className="text-xs font-medium text-brand hover:underline"
                     >
                       Continue
                     </button>
@@ -324,7 +324,7 @@ export function IntlTopupPanel() {
                     <button
                       type="button"
                       onClick={() => run(() => downloadInvoice(o))}
-                      className="flex items-center gap-1 text-xs font-medium text-[#1d3557] hover:underline"
+                      className="flex items-center gap-1 text-xs font-medium text-brand hover:underline"
                     >
                       <FileDown size={12} aria-hidden /> Invoice
                     </button>

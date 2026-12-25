@@ -216,7 +216,7 @@ function SortableRow({
         <button
           type="button"
           onClick={onEdit}
-          className="rounded px-2 py-0.5 text-xs font-medium text-[#1d3557] hover:bg-zinc-100"
+          className="rounded px-2 py-0.5 text-xs font-medium text-brand hover:bg-zinc-100"
         >
           sửa
         </button>

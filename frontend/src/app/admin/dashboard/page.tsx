@@ -44,7 +44,7 @@ function rangeFromPreset(preset: Preset, customFrom: string, customTo: string): 
 }
 
 const inputClass =
-  "rounded-md border border-zinc-300 px-3 py-1.5 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]";
+  "rounded-md border border-zinc-300 px-3 py-1.5 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 
 function StatTile({ label, value }: { label: string; value: number }) {
   return (
@@ -109,7 +109,7 @@ export default function DashboardPage() {
             type="button"
             onClick={() => setPreset(p.key)}
             className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-              preset === p.key ? "bg-[#1d3557] text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
+              preset === p.key ? "bg-brand text-white" : "bg-zinc-100 text-zinc-600 hover:bg-zinc-200"
             }`}
           >
             {p.label}

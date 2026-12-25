@@ -180,7 +180,7 @@ export default function AdminPostsPage() {
         <h1 className="text-xl font-semibold text-zinc-900">Quản lý bài viết</h1>
         <Link
           href="/admin/posts/new"
-          className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a]"
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover"
         >
           Bài viết mới
         </Link>
@@ -200,7 +200,7 @@ export default function AdminPostsPage() {
             value={bulkAction}
             onChange={(e) => setBulkAction(e.target.value)}
             disabled={selected.size === 0 || bulkRunning}
-            className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm outline-none focus:border-[#1d3557] disabled:opacity-50"
+            className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm outline-none focus:border-brand disabled:opacity-50"
           >
             <option value="">— Chọn thao tác —</option>
             {BULK_ACTIONS.map((a) => (
@@ -213,7 +213,7 @@ export default function AdminPostsPage() {
             type="button"
             onClick={handleBulkApply}
             disabled={selected.size === 0 || !bulkAction || bulkRunning}
-            className="rounded-md bg-[#1d3557] px-3 py-1 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+            className="rounded-md bg-brand px-3 py-1 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
           >
             {bulkRunning ? "Đang áp dụng..." : "Áp dụng"}
           </button>
@@ -267,7 +267,7 @@ export default function AdminPostsPage() {
               {data.items.map((post) => (
                 <tr
                   key={post.id}
-                  className={`border-t border-zinc-100 ${selected.has(post.id) ? "bg-[#1d3557]/5" : ""}`}
+                  className={`border-t border-zinc-100 ${selected.has(post.id) ? "bg-brand/5" : ""}`}
                 >
                   {canPublish && (
                     <td className="px-3 py-2">
@@ -282,7 +282,7 @@ export default function AdminPostsPage() {
                   <Tooltip
                     as="td"
                     content={post.title}
-                    className="max-w-xs truncate px-3 py-2 font-medium text-[#1d3557]"
+                    className="max-w-xs truncate px-3 py-2 font-medium text-brand"
                   >
                     {post.title}
                   </Tooltip>
@@ -330,7 +330,7 @@ export default function AdminPostsPage() {
                     )}
                     <Link
                       href={`/admin/posts/${post.id}`}
-                      className="mr-3 text-xs font-medium text-[#1d3557] hover:underline"
+                      className="mr-3 text-xs font-medium text-brand hover:underline"
                     >
                       Sửa
                     </Link>

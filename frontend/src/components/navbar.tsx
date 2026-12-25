@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeDecor } from "@/components/theme-decor";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
@@ -66,10 +67,13 @@ export function Navbar({
 
   return (
     <>
-      <header className="site-header bg-[#16181d] text-white">
+      <header className="site-header bg-brand-dark text-white">
         <div className="flex items-center justify-between px-4 py-3 sm:px-6">
           <Link href="/" className="site-brand flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
-            <LogoMark size={30} />
+            {/* Móc cho theme đội mũ / gắn hoa lên logo. */}
+            <span className="site-logo relative flex">
+              <LogoMark size={30} />
+            </span>
             <span className="font-mono text-sm font-semibold tracking-tight">
               khomanguon
             </span>
@@ -85,7 +89,7 @@ export function Navbar({
               aria-label="Gửi góp ý"
               className="flex items-center rounded-md px-2.5 py-1.5 text-zinc-300 hover:bg-white/10"
             >
-              <MessageSquareText className="xmas-icon xmas-icon-mail" size={18} strokeWidth={1.75} aria-hidden />
+              <MessageSquareText className="theme-icon theme-icon-feedback" size={18} strokeWidth={1.75} aria-hidden />
             </button>
             {loading ? null : user ? (
               <>
@@ -96,20 +100,20 @@ export function Navbar({
                   aria-label="Bài viết đã lưu"
                   className="flex items-center rounded-md px-2.5 py-1.5 text-zinc-300 hover:bg-white/10"
                 >
-                  <Bookmark className="xmas-icon xmas-icon-star" size={18} strokeWidth={1.75} aria-hidden />
+                  <Bookmark className="theme-icon theme-icon-saved" size={18} strokeWidth={1.75} aria-hidden />
                 </Link>
                 <Link
                   href="/tai-khoan/vi"
-                  className="xmas-topup flex items-center gap-1.5 rounded-md bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-3 py-1.5 text-sm font-semibold text-[#1d3557] hover:opacity-90"
+                  className="theme-topup flex items-center gap-1.5 rounded-md bg-gradient-to-r from-brand-accent to-brand-accent-2 px-3 py-1.5 text-sm font-semibold text-brand hover:opacity-90"
                 >
-                  <WalletIcon className="xmas-icon xmas-icon-gift" size={16} strokeWidth={1.75} aria-hidden />
+                  <WalletIcon className="theme-icon theme-icon-topup" size={16} strokeWidth={1.75} aria-hidden />
                   Nạp $P
                 </Link>
                 <Link
                   href="/tai-khoan"
                   className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-zinc-200 hover:bg-white/10"
                 >
-                  <span className="xmas-hat flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] font-mono text-xs uppercase">
+                  <span className="theme-avatar flex h-6 w-6 items-center justify-center rounded-full bg-brand-alt font-mono text-xs uppercase">
                     {user.displayName.charAt(0)}
                   </span>
                   {user.displayName}
@@ -121,7 +125,7 @@ export function Navbar({
                   aria-label="Đăng xuất"
                   className="flex items-center rounded-md px-2.5 py-1.5 text-zinc-300 hover:bg-white/10 disabled:opacity-50"
                 >
-                  <LogOut className="xmas-icon xmas-icon-door" size={18} strokeWidth={1.75} aria-hidden />
+                  <LogOut className="theme-icon theme-icon-logout" size={18} strokeWidth={1.75} aria-hidden />
                 </button>
               </>
             ) : (
@@ -169,7 +173,7 @@ export function Navbar({
               }}
               className="flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10"
             >
-              <MessageSquareText className="xmas-icon xmas-icon-mail" size={18} strokeWidth={1.75} aria-hidden />
+              <MessageSquareText className="theme-icon theme-icon-feedback" size={18} strokeWidth={1.75} aria-hidden />
               Gửi góp ý
             </button>
             {user ? (
@@ -180,7 +184,7 @@ export function Navbar({
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-zinc-200 hover:bg-white/10"
                   >
-                    <span className="xmas-hat flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] font-mono text-xs uppercase">
+                    <span className="theme-avatar flex h-6 w-6 items-center justify-center rounded-full bg-brand-alt font-mono text-xs uppercase">
                       {user.displayName.charAt(0)}
                     </span>
                     {user.displayName}
@@ -192,15 +196,15 @@ export function Navbar({
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10"
                 >
-                  <Bookmark className="xmas-icon xmas-icon-star" size={16} strokeWidth={1.75} aria-hidden />
+                  <Bookmark className="theme-icon theme-icon-saved" size={16} strokeWidth={1.75} aria-hidden />
                   Bài viết đã lưu
                 </Link>
                 <Link
                   href="/tai-khoan/vi"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="xmas-topup flex items-center justify-center gap-1.5 rounded-md bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-3 py-2 text-sm font-semibold text-[#1d3557] hover:opacity-90"
+                  className="theme-topup flex items-center justify-center gap-1.5 rounded-md bg-gradient-to-r from-brand-accent to-brand-accent-2 px-3 py-2 text-sm font-semibold text-brand hover:opacity-90"
                 >
-                  <WalletIcon className="xmas-icon xmas-icon-gift" size={16} strokeWidth={1.75} aria-hidden />
+                  <WalletIcon className="theme-icon theme-icon-topup" size={16} strokeWidth={1.75} aria-hidden />
                   Nạp $P
                 </Link>
                 <button
@@ -208,7 +212,7 @@ export function Navbar({
                   disabled={loggingOut}
                   className="flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 disabled:opacity-50"
                 >
-                  <LogOut className="xmas-icon xmas-icon-door" size={18} strokeWidth={1.75} aria-hidden />
+                  <LogOut className="theme-icon theme-icon-logout" size={18} strokeWidth={1.75} aria-hidden />
                   Đăng xuất
                 </button>
               </>
@@ -240,7 +244,7 @@ export function Navbar({
                 type="button"
                 onClick={() => setMotoOpen(true)}
                 aria-haspopup="dialog"
-                className="mr-1 whitespace-nowrap rounded-md bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-2.5 py-1 text-xs font-semibold text-[#1d3557] hover:opacity-90"
+                className="mr-1 whitespace-nowrap rounded-md bg-gradient-to-r from-brand-accent to-brand-accent-2 px-2.5 py-1 text-xs font-semibold text-brand hover:opacity-90"
               >
                 🏍️ {MOTO_GAME_LABEL}
               </button>
@@ -259,14 +263,8 @@ export function Navbar({
             ))}
           </div>
         )}
-        {/* Chuông lắc + ông già Noel treo dưới dây đèn — chỉ hiện ở theme Giáng Sinh. */}
-        <div className="xmas-decor xmas-header-decor" aria-hidden>
-          <span className="xmas-bell" />
-          <span className="xmas-bell" />
-          <span className="xmas-santa" />
-          <span className="xmas-bell" />
-          <span className="xmas-bell" />
-        </div>
+        {/* Trang trí treo dưới header — theme tự quyết hiện gì. */}
+        <ThemeDecor area="header" items={5} />
       </header>
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
       <MotoGameModal open={motoOpen && !isMobile} onClose={() => setMotoOpen(false)} />

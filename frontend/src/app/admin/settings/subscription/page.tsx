@@ -10,7 +10,7 @@ import { ErrorBanner, SuccessBanner } from "@/components/ui";
 import { ForbiddenPage } from "@/components/forbidden-page";
 
 const inputClass =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]";
+  "rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 
 interface PlanFormState {
   name: string;
@@ -191,7 +191,7 @@ export default function AdminSubscriptionPlansPage() {
         <button
           type="submit"
           disabled={creating}
-          className="w-fit rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+          className="w-fit rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
         >
           {creating ? "Đang tạo..." : "Tạo gói"}
         </button>
@@ -207,7 +207,7 @@ export default function AdminSubscriptionPlansPage() {
         )}
         {plans?.map((plan) =>
           editingId === plan.id ? (
-            <div key={plan.id} className="flex flex-col gap-3 rounded-md border border-[#1d3557] p-4">
+            <div key={plan.id} className="flex flex-col gap-3 rounded-md border border-brand p-4">
               <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
                 Sửa gói &quot;{plan.name}&quot;
               </p>
@@ -217,7 +217,7 @@ export default function AdminSubscriptionPlansPage() {
                   type="button"
                   onClick={() => handleSaveEdit(plan.id)}
                   disabled={saving}
-                  className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+                  className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
                 >
                   {saving ? "Đang lưu..." : "Lưu"}
                 </button>
@@ -264,7 +264,7 @@ export default function AdminSubscriptionPlansPage() {
                 <button
                   type="button"
                   onClick={() => startEdit(plan)}
-                  className="rounded px-2 py-1 text-xs font-medium text-[#1d3557] hover:bg-zinc-100"
+                  className="rounded px-2 py-1 text-xs font-medium text-brand hover:bg-zinc-100"
                 >
                   Sửa
                 </button>

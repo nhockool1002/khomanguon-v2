@@ -100,12 +100,12 @@ export function SubscriptionPlans() {
   return (
     <div className="flex flex-col gap-4 rounded-lg border border-zinc-200 bg-white p-5">
       <p className="flex items-center gap-1.5 text-sm font-semibold text-zinc-800">
-        <Crown size={15} className="text-[#ffcf3f]" aria-hidden />
+        <Crown size={15} className="text-brand-accent-2" aria-hidden />
         Gói Subscription
       </p>
 
       {myStatus && (
-        <div className="rounded-md border border-[#1d3557]/20 bg-[#1d3557]/5 p-3 text-sm text-zinc-700">
+        <div className="rounded-md border border-brand/20 bg-brand/5 p-3 text-sm text-zinc-700">
           Bạn đang dùng gói <span className="font-semibold">{myStatus.plan.name}</span> — xem chi
           tiết (đếm ngược, lượt tải còn lại) ở tab <span className="font-semibold">Hồ sơ</span>. Đăng
           ký gói mới chỉ mở lại sau khi gói hiện tại hết hạn hoặc được Admin thu hồi.
@@ -121,10 +121,10 @@ export function SubscriptionPlans() {
           {plans.map((plan) => (
             <div
               key={plan.id}
-              className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 text-center hover:border-[#1d3557]/40"
+              className="flex flex-col gap-2 rounded-lg border border-zinc-200 p-4 text-center hover:border-brand/40"
             >
               <p className="font-semibold text-zinc-900">{plan.name}</p>
-              <p className="font-mono text-lg font-bold text-[#1d3557]">
+              <p className="font-mono text-lg font-bold text-brand">
                 {formatVnd(plan.priceVnd)}
               </p>
               <p className="text-xs text-zinc-500">{plan.durationDays} ngày</p>
@@ -139,7 +139,7 @@ export function SubscriptionPlans() {
                 onClick={() => handleSubscribe(plan)}
                 disabled={creatingPlanId === plan.id || !!myStatus}
                 title={myStatus ? "Bạn đang có gói đang hoạt động, không thể đăng ký thêm" : undefined}
-                className="mt-2 rounded-md bg-[#1d3557] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#16294a] disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-2 rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {creatingPlanId === plan.id ? "Đang tạo..." : "Đăng ký"}
               </button>

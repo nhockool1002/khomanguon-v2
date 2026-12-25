@@ -117,7 +117,7 @@ export default function AdminMenuPage() {
         <button
           type="button"
           onClick={handleCreate}
-          className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a]"
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover"
         >
           + Thêm mục
         </button>
@@ -203,7 +203,7 @@ function MenuEditPanel({
             value={label}
             onChange={(e) => setLabel(e.target.value)}
             required
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm text-zinc-700">
@@ -212,7 +212,7 @@ function MenuEditPanel({
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             required
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm text-zinc-700">
@@ -221,7 +221,7 @@ function MenuEditPanel({
             value={icon}
             onChange={(e) => setIcon(e.target.value)}
             maxLength={10}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
         </label>
         <label className="flex items-center gap-2 self-end pb-2 text-sm text-zinc-700">
@@ -256,7 +256,7 @@ function MenuEditPanel({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
         >
           {saving ? "Đang lưu..." : "Lưu"}
         </button>

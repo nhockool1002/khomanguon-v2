@@ -11,7 +11,7 @@ import { ErrorBanner, SuccessBanner } from "@/components/ui";
 import { ForbiddenPage } from "@/components/forbidden-page";
 
 const inputClass =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]";
+  "rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 
 const STATUS_LABEL = { SUCCESS: "Thành công", FAILED: "Thất bại" } as const;
 const STATUS_COLOR = {
@@ -236,7 +236,7 @@ export default function AdminBackupDbPage() {
             type="button"
             onClick={handleSaveConfig}
             disabled={saving}
-            className="w-fit rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+            className="w-fit rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
           >
             {saving ? "Đang lưu..." : "Lưu cấu hình"}
           </button>
@@ -244,7 +244,7 @@ export default function AdminBackupDbPage() {
             type="button"
             onClick={handleRunNow}
             disabled={running || !storageProviderId}
-            className="w-fit rounded-md border border-[#1d3557] px-4 py-2 text-sm font-medium text-[#1d3557] hover:bg-[#1d3557]/5 disabled:opacity-50"
+            className="w-fit rounded-md border border-brand px-4 py-2 text-sm font-medium text-brand hover:bg-brand/5 disabled:opacity-50"
           >
             {running ? "Đang backup..." : "Backup ngay"}
           </button>
@@ -281,7 +281,7 @@ export default function AdminBackupDbPage() {
                     <button
                       type="button"
                       onClick={() => handleDownload(r)}
-                      className="rounded px-2 py-0.5 text-xs font-medium text-[#1d3557] hover:bg-zinc-100"
+                      className="rounded px-2 py-0.5 text-xs font-medium text-brand hover:bg-zinc-100"
                     >
                       Tải xuống
                     </button>

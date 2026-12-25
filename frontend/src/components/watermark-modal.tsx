@@ -449,7 +449,7 @@ export function WatermarkModal({ files, storageProviderId, onClose, onDone }: Pr
                         onClick={() => setWatermarkId(w.id)}
                         title={`${w.width}×${w.height} · ${formatFileSize(w.sizeBytes)}`}
                         className={`flex aspect-square w-full items-center justify-center overflow-hidden rounded-md border-2 bg-[repeating-conic-gradient(#e4e4e7_0_25%,#fff_0_50%)] bg-[length:10px_10px] p-1 ${
-                          w.id === watermarkId ? "border-[#1d3557]" : "border-transparent hover:border-zinc-300"
+                          w.id === watermarkId ? "border-brand" : "border-transparent hover:border-zinc-300"
                         }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -483,7 +483,7 @@ export function WatermarkModal({ files, storageProviderId, onClose, onDone }: Pr
                       aria-label={p.label}
                       onClick={() => setLayout((l) => ({ ...l, x: p.x, y: p.y }))}
                       className={`h-9 rounded border ${
-                        active ? "border-[#1d3557] bg-[#1d3557]" : "border-zinc-300 bg-zinc-50 hover:bg-zinc-200"
+                        active ? "border-brand bg-brand" : "border-zinc-300 bg-zinc-50 hover:bg-zinc-200"
                       }`}
                     />
                   );
@@ -567,7 +567,7 @@ export function WatermarkModal({ files, storageProviderId, onClose, onDone }: Pr
           <div className="flex flex-col gap-2 rounded-md border border-zinc-200 p-3">
             <div className="h-2 w-full overflow-hidden rounded bg-zinc-100">
               <div
-                className="h-full bg-[#1d3557] transition-all"
+                className="h-full bg-brand transition-all"
                 style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }}
               />
             </div>
@@ -602,7 +602,7 @@ export function WatermarkModal({ files, storageProviderId, onClose, onDone }: Pr
             onClick={handleRun}
             disabled={running || !activeWm || eligible.length === 0}
             className={`rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-40 ${
-              mode === "overwrite" ? "bg-red-600 hover:bg-red-700" : "bg-[#1d3557] hover:bg-[#16294a]"
+              mode === "overwrite" ? "bg-red-600 hover:bg-red-700" : "bg-brand hover:bg-brand-hover"
             }`}
           >
             {running
@@ -655,7 +655,7 @@ function Slider({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="accent-[#1d3557]"
+        className="accent-brand"
       />
     </label>
   );

@@ -83,7 +83,7 @@ export default function UploadCloudFilePage() {
   return (
     <div className="flex w-full max-w-6xl flex-col gap-4 px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex items-center gap-2 text-sm text-zinc-500">
-        <Link href="/admin/cloud-files" className="flex items-center gap-1 hover:text-[#1d3557]">
+        <Link href="/admin/cloud-files" className="flex items-center gap-1 hover:text-brand">
           <ChevronLeft size={15} strokeWidth={1.75} aria-hidden />
           Quản lý File Cloud
         </Link>
@@ -149,7 +149,7 @@ export default function UploadCloudFilePage() {
                   }}
                   className={`border-b-2 px-3 py-2 ${
                     providerId === p.id
-                      ? "border-[#1d3557] font-semibold text-[#1d3557]"
+                      ? "border-brand font-semibold text-brand"
                       : "border-transparent text-zinc-500 hover:text-zinc-700"
                   }`}
                 >
@@ -178,18 +178,18 @@ export default function UploadCloudFilePage() {
               tabIndex={0}
               className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-14 text-center transition-colors ${
                 dragActive
-                  ? "border-[#1d3557] bg-[#1d3557]/5"
+                  ? "border-brand bg-brand/5"
                   : "border-zinc-300 hover:border-zinc-400 hover:bg-zinc-50"
               }`}
             >
               <UploadCloud
                 size={34}
                 strokeWidth={1.5}
-                className={dragActive ? "text-[#1d3557]" : "text-zinc-400"}
+                className={dragActive ? "text-brand" : "text-zinc-400"}
                 aria-hidden
               />
               <p className="text-sm font-medium text-zinc-700">
-                Kéo thả file vào đây, hoặc <span className="text-[#1d3557] underline">chọn file</span>
+                Kéo thả file vào đây, hoặc <span className="text-brand underline">chọn file</span>
               </p>
               <p className="text-xs text-zinc-400">
                 Hỗ trợ nhiều file cùng lúc · không giới hạn dung lượng
@@ -292,7 +292,7 @@ function UploadRow({
         ) : item.status === "error" ? (
           <XCircle size={18} className="text-red-500" aria-hidden />
         ) : isBusy ? (
-          <Loader2 size={18} className="animate-spin text-[#1d3557]" aria-hidden />
+          <Loader2 size={18} className="animate-spin text-brand" aria-hidden />
         ) : (
           <FileIcon size={18} className="text-zinc-400" aria-hidden />
         )}
@@ -311,7 +311,7 @@ function UploadRow({
         {isBusy && (
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
             <div
-              className="h-full rounded-full bg-[#1d3557] transition-[width] duration-200"
+              className="h-full rounded-full bg-brand transition-[width] duration-200"
               style={{ width: `${item.status === "signing" ? 3 : Math.max(item.progress, 3)}%` }}
             />
           </div>
@@ -344,7 +344,7 @@ function UploadRow({
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             }}
-            className="rounded px-2 py-1 text-xs font-medium text-[#1d3557] hover:bg-zinc-100"
+            className="rounded px-2 py-1 text-xs font-medium text-brand hover:bg-zinc-100"
           >
             {copied ? "Đã copy ✓" : "Copy key"}
           </button>
