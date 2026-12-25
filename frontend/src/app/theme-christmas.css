@@ -474,6 +474,144 @@
   filter: brightness(1.2);
 }
 
+/* ── Icon trên header ────────────────────────────────────────────── */
+/* Ẩn nét vẽ của icon gốc (lucide), thay bằng icon 3D làm nền của chính thẻ svg. */
+[data-theme="christmas"] svg.xmas-icon {
+  width: 26px;
+  height: 26px;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  transform-origin: 50% 0;
+}
+[data-theme="christmas"] svg.xmas-icon > * {
+  display: none;
+}
+[data-theme="christmas"] svg.xmas-icon-mail { background-image: url("/christmas/mail-3d.png"); }
+[data-theme="christmas"] svg.xmas-icon-bell { background-image: url("/christmas/bell-3d.png"); }
+[data-theme="christmas"] svg.xmas-icon-star { background-image: url("/christmas/star-3d.png"); }
+[data-theme="christmas"] svg.xmas-icon-gift { background-image: url("/christmas/gift-3d.png"); }
+[data-theme="christmas"] svg.xmas-icon-door { background-image: url("/christmas/door-3d.png"); }
+[data-theme="christmas"] :is(a, button):hover > svg.xmas-icon {
+  animation: christmas-ring 1.6s ease-in-out;
+}
+[data-theme="christmas"] .xmas-topup.xmas-topup {
+  background: linear-gradient(180deg, #d0162f, #8d0b1f);
+  color: #fff5d6;
+  box-shadow: 0 0 0 2px #e7b949;
+}
+
+/* ── Nhãn lượt xem ───────────────────────────────────────────────── */
+[data-theme="christmas"] .view-badge {
+  background: linear-gradient(120deg, #b3122f, #7d0a1d);
+  color: #fff5d6;
+  box-shadow: 0 0 0 1.5px #e7b949, 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+/* Top 3 bài xem nhiều: huy chương vàng, bạc, đồng. */
+[data-theme="christmas"] li:nth-child(1) > .xmas-rank {
+  background: linear-gradient(180deg, #ffe7a8, #d99a2b);
+  color: #4a1208;
+}
+[data-theme="christmas"] li:nth-child(2) > .xmas-rank {
+  background: linear-gradient(180deg, #ffffff, #b8c4d0);
+  color: #1f2d3a;
+}
+[data-theme="christmas"] li:nth-child(3) > .xmas-rank {
+  background: linear-gradient(180deg, #f3c29a, #b5652b);
+  color: #3a1704;
+}
+
+/* ── Bình luận ───────────────────────────────────────────────────── */
+[data-theme="christmas"] .xmas-comments > .xmas-widget-title {
+  margin-bottom: 0.25rem;
+  gap: 0.5rem;
+}
+[data-theme="christmas"] .xmas-comments > .xmas-widget-title > button {
+  margin-right: auto;
+  color: #fff5d6;
+}
+[data-theme="christmas"] .xmas-comments > .xmas-widget-title > div > button {
+  color: #fff5d6;
+}
+[data-theme="christmas"] .xmas-comments > .xmas-widget-title > div > button:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+[data-theme="christmas"] .xmas-comments textarea {
+  border: 1.5px solid #e7b949;
+  background: #ffffff;
+}
+[data-theme="christmas"] .xmas-comment {
+  position: relative;
+  border-color: #e7b949;
+  border-left: 5px solid #b3122f;
+  border-radius: 12px;
+  background: #fffaf0;
+  box-shadow: 0 4px 12px rgba(92, 11, 23, 0.1);
+}
+[data-theme="christmas"] .xmas-comment[data-reply="true"] {
+  border-left-color: #165b33;
+  background: #f4fbf6;
+}
+[data-theme="christmas"] .xmas-comment::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  background: url("/christmas/tree.svg") center / contain no-repeat;
+}
+[data-theme="christmas"] .xmas-comment[data-reply="true"]::after {
+  background-image: url("/christmas/gift.svg");
+}
+[data-theme="christmas"] .xmas-comment[data-pinned="true"] {
+  box-shadow: 0 0 0 2px #e7b949, 0 6px 16px rgba(231, 185, 73, 0.35);
+}
+[data-theme="christmas"] .xmas-comment[data-pinned="true"]::after {
+  background-image: url("/christmas/bell-3d.png");
+}
+
+/* ── Popup "Có thể bạn quan tâm" ─────────────────────────────────── */
+[data-theme="christmas"] .xmas-popup {
+  border: 3px solid #e7b949;
+  border-radius: 16px;
+  background: #fffaf0;
+  box-shadow: 0 0 0 3px #8d0b1f, 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+[data-theme="christmas"] .xmas-popup-image::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 30px;
+  pointer-events: none;
+  background: url("/christmas/garland.svg") repeat-x left -3px / 270px 30px;
+}
+[data-theme="christmas"] .xmas-popup .view-badge {
+  top: auto;
+  bottom: 6px;
+}
+[data-theme="christmas"] .xmas-popup-body {
+  position: relative;
+  padding-right: 3.5rem;
+  border-top: 6px solid transparent;
+  border-image: repeating-linear-gradient(135deg, #c8102e 0 10px, #fff5e1 10px 17px, #165b33 17px 27px, #fff5e1 27px 34px) 6;
+}
+[data-theme="christmas"] .xmas-popup-label {
+  color: #b3122f;
+}
+[data-theme="christmas"] .xmas-popup-body::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: 46px;
+  height: 46px;
+  background: url("/christmas/santa-3d.png") center / contain no-repeat;
+  transform-origin: 50% 100%;
+  animation: christmas-bob 3.6s ease-in-out infinite;
+}
+
 /* ── Trang hồ sơ ─────────────────────────────────────────────────── */
 [data-theme="christmas"] .xmas-tabs {
   gap: 0.5rem;
@@ -581,6 +719,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-theme="christmas"] :is(.xmas-bell, .xmas-santa, .download-box-cta),
+  [data-theme="christmas"] .xmas-popup-body::after,
+  [data-theme="christmas"] :is(a, button):hover > svg.xmas-icon,
   [data-theme="christmas"] .xmas-widget-title::after {
     animation: none;
   }

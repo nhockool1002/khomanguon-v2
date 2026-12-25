@@ -3,6 +3,7 @@ import type { PostSummary } from "@/lib/types";
 import { formatDate } from "@/lib/format";
 import { StyledUserName } from "@/components/styled-user-name";
 import { Tooltip } from "@/components/ui";
+import { ViewCountBadge } from "@/components/view-count-badge";
 
 // Thẻ bài viết dạng lưới cho trang chủ (wireframe #01): ảnh -> tiêu đề (navy) -> meta -> excerpt 2 dòng.
 export function PostCard({ post }: { post: PostSummary }) {
@@ -11,7 +12,8 @@ export function PostCard({ post }: { post: PostSummary }) {
       href={`/bai-viet/${post.slug}`}
       className="post-card flex flex-col gap-2 rounded-lg border border-zinc-200 bg-white p-3 transition-shadow hover:shadow-md"
     >
-      <div className="flex h-[120px] items-center justify-center overflow-hidden rounded-md bg-zinc-100">
+      <div className="relative flex h-[120px] items-center justify-center overflow-hidden rounded-md bg-zinc-100">
+        <ViewCountBadge count={post.viewCount} />
         {post.thumbnailUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

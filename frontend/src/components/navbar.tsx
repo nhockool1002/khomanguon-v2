@@ -79,7 +79,7 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
               aria-label="Gửi góp ý"
               className="flex items-center rounded-md px-2.5 py-1.5 text-zinc-300 hover:bg-white/10"
             >
-              <MessageSquareText size={18} strokeWidth={1.75} aria-hidden />
+              <MessageSquareText className="xmas-icon xmas-icon-mail" size={18} strokeWidth={1.75} aria-hidden />
             </button>
             {loading ? null : user ? (
               <>
@@ -90,20 +90,20 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
                   aria-label="Bài viết đã lưu"
                   className="flex items-center rounded-md px-2.5 py-1.5 text-zinc-300 hover:bg-white/10"
                 >
-                  <Bookmark size={18} strokeWidth={1.75} aria-hidden />
+                  <Bookmark className="xmas-icon xmas-icon-star" size={18} strokeWidth={1.75} aria-hidden />
                 </Link>
                 <Link
                   href="/tai-khoan/vi"
-                  className="flex items-center gap-1.5 rounded-md bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-3 py-1.5 text-sm font-semibold text-[#1d3557] hover:opacity-90"
+                  className="xmas-topup flex items-center gap-1.5 rounded-md bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-3 py-1.5 text-sm font-semibold text-[#1d3557] hover:opacity-90"
                 >
-                  <WalletIcon size={16} strokeWidth={1.75} aria-hidden />
+                  <WalletIcon className="xmas-icon xmas-icon-gift" size={16} strokeWidth={1.75} aria-hidden />
                   Nạp $P
                 </Link>
                 <Link
                   href="/tai-khoan"
                   className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-zinc-200 hover:bg-white/10"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] font-mono text-xs uppercase">
+                  <span className="xmas-hat flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] font-mono text-xs uppercase">
                     {user.displayName.charAt(0)}
                   </span>
                   {user.displayName}
@@ -115,7 +115,7 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
                   aria-label="Đăng xuất"
                   className="flex items-center rounded-md px-2.5 py-1.5 text-zinc-300 hover:bg-white/10 disabled:opacity-50"
                 >
-                  <LogOut size={18} strokeWidth={1.75} aria-hidden />
+                  <LogOut className="xmas-icon xmas-icon-door" size={18} strokeWidth={1.75} aria-hidden />
                 </button>
               </>
             ) : (
@@ -163,7 +163,7 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
               }}
               className="flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10"
             >
-              <MessageSquareText size={18} strokeWidth={1.75} aria-hidden />
+              <MessageSquareText className="xmas-icon xmas-icon-mail" size={18} strokeWidth={1.75} aria-hidden />
               Gửi góp ý
             </button>
             {user ? (
@@ -174,7 +174,7 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-zinc-200 hover:bg-white/10"
                   >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] font-mono text-xs uppercase">
+                    <span className="xmas-hat flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] font-mono text-xs uppercase">
                       {user.displayName.charAt(0)}
                     </span>
                     {user.displayName}
@@ -186,15 +186,15 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10"
                 >
-                  <Bookmark size={16} strokeWidth={1.75} aria-hidden />
+                  <Bookmark className="xmas-icon xmas-icon-star" size={16} strokeWidth={1.75} aria-hidden />
                   Bài viết đã lưu
                 </Link>
                 <Link
                   href="/tai-khoan/vi"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-1.5 rounded-md bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-3 py-2 text-sm font-semibold text-[#1d3557] hover:opacity-90"
+                  className="xmas-topup flex items-center justify-center gap-1.5 rounded-md bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-3 py-2 text-sm font-semibold text-[#1d3557] hover:opacity-90"
                 >
-                  <WalletIcon size={16} strokeWidth={1.75} aria-hidden />
+                  <WalletIcon className="xmas-icon xmas-icon-gift" size={16} strokeWidth={1.75} aria-hidden />
                   Nạp $P
                 </Link>
                 <button
@@ -202,7 +202,7 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
                   disabled={loggingOut}
                   className="flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm text-zinc-300 hover:bg-white/10 disabled:opacity-50"
                 >
-                  <LogOut size={18} strokeWidth={1.75} aria-hidden />
+                  <LogOut className="xmas-icon xmas-icon-door" size={18} strokeWidth={1.75} aria-hidden />
                   Đăng xuất
                 </button>
               </>
