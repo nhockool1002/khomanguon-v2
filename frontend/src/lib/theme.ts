@@ -60,6 +60,23 @@ export function restoreTheme() {
   }
 }
 
+// Danh sách theme đang bật lấy trực tiếp từ API (HTML có thể là bản cache cũ, và tab đang mở không
+// tự tải lại layout sau khi Admin đổi cài đặt).
+export function applyEnabledThemes(enabled: readonly string[]) {
+  const root = document.documentElement;
+  root.dataset.themes = resolveThemes(enabled)
+    .themes.map((t) => t.id)
+    .join(",");
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // Trình duyệt chặn localStorage — dựa theo theme đang hiển thị.
+  }
+  root.dataset.theme = toThemeId(stored ?? root.dataset.theme);
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+}
+
 export function subscribeTheme(onChange: () => void) {
   // Đổi theme ở tab khác thì tab này đổi theo.
   function onStorage(e: StorageEvent) {

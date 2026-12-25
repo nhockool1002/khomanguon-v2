@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
-import { restoreTheme } from "@/lib/theme";
+import { applyEnabledThemes, restoreTheme } from "@/lib/theme";
+import { API_URL } from "@/lib/api";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { MaintenanceModeSettings, MenuItem } from "@/lib/types";
 import { Navbar } from "./navbar";
@@ -56,6 +57,17 @@ export function SiteShell({
   const shouldRedirect = maintenance.enabled && !isExempt && !loading && !canBypass;
 
   useEffect(restoreTheme, [pathname]);
+
+  useEffect(() => {
+    fetch(`${API_URL}/settings/general`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((settings: { enabledThemes?: string[] } | null) => {
+        if (settings?.enabledThemes) applyEnabledThemes(settings.enabledThemes);
+      })
+      .catch(() => {
+        // Lỗi mạng — giữ danh sách có sẵn trong HTML.
+      });
+  }, []);
 
   useEffect(() => {
     if (shouldRedirect) router.replace(MAINTENANCE_PATH);

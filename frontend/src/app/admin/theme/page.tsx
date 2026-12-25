@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { apiFetch, ApiError } from "@/lib/api";
 import { PERMISSIONS } from "@/lib/permissions";
-import { resolveThemes, THEMES } from "@/lib/theme";
+import { applyEnabledThemes, resolveThemes, THEMES } from "@/lib/theme";
 import type { GeneralSettings } from "@/lib/types";
 import { ErrorBanner, SuccessBanner } from "@/components/ui";
 import { ForbiddenPage } from "@/components/forbidden-page";
@@ -50,7 +50,8 @@ export default function ThemeSettingsPage() {
         method: "PUT",
         body: JSON.stringify({ enabledThemes: enabled }),
       });
-      setMessage("Đã lưu. Trang công khai cập nhật sau khoảng 1 phút.");
+      if (enabled) applyEnabledThemes(enabled);
+      setMessage("Đã lưu. Header đã cập nhật; người đang mở trang sẽ thấy khi tải lại trang.");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Lưu thất bại");
     } finally {

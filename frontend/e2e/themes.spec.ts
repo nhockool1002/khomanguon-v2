@@ -25,14 +25,14 @@ async function pickTheme(page: Page, id: string) {
   await expect(page.locator("html")).toHaveAttribute("data-theme", id);
 }
 
-async function logIn(page: Page) {
+async function logIn(page: Page, permissionKeys: string[] = []) {
   const json = (body: unknown) => ({ contentType: "application/json", body: JSON.stringify(body), headers: {
     "access-control-allow-origin": "http://localhost:3000",
     "access-control-allow-credentials": "true",
   } });
   await page.route(`${API}/auth/refresh`, (r) => r.fulfill(json({ accessToken: "test" })));
   await page.route(`${API}/users/me`, (r) =>
-    r.fulfill(json({ id: "u1", email: "a@example.com", displayName: "Kang", avatarUrl: null, emailVerified: true, permissionKeys: [], showPostPopup: false })),
+    r.fulfill(json({ id: "u1", email: "a@example.com", displayName: "Kang", avatarUrl: null, emailVerified: true, permissionKeys, showPostPopup: false })),
   );
   await page.route(`${API}/notifications/unread-count`, (r) => r.fulfill(json({ count: 1 })));
   await page.route(`${API}/notifications?limit=10`, (r) => r.fulfill(json({ items: [], total: 0 })));
@@ -71,6 +71,38 @@ for (const [id, color] of Object.entries(COLORS)) {
     await page.screenshot({ path: `e2e/screenshots/post-${id}.png`, fullPage: true });
   });
 }
+
+const cors = {
+  "access-control-allow-origin": "http://localhost:3000",
+  "access-control-allow-credentials": "true",
+};
+
+// HTML render sẵn có đủ 3 theme, API trả danh sách khác — header phải theo API.
+test("header theo danh sách theme mới nhất từ API, kể cả khi HTML là bản cũ", async ({ page }) => {
+  const options = page.getByLabel("Chọn giao diện").locator("option");
+  await page.route(`${API}/settings/general`, (r) =>
+    r.fulfill({ headers: cors, json: { enabledThemes: ["default", "tet"] } }),
+  );
+  await page.goto(POST);
+  await expect(options).toHaveText(["☀️ Mặc định", "🧧 Tết"]);
+  // Theme đang hiển thị (Giáng Sinh) vừa bị tắt thì chuyển sang theme còn bật.
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "default");
+});
+
+test("Admin lưu cài đặt theme thì header đổi ngay", async ({ page }) => {
+  await logIn(page, ["settings.general"]);
+  let enabled = ["christmas", "default"];
+  await page.route(`${API}/settings/general`, (r) => {
+    if (r.request().method() === "PUT") enabled = r.request().postDataJSON().enabledThemes;
+    return r.fulfill({ headers: cors, json: { enabledThemes: enabled } });
+  });
+  await page.goto("/admin/theme");
+  const options = page.getByLabel("Chọn giao diện").locator("option");
+  await expect(options).toHaveCount(2);
+  await page.getByLabel("🧧 Tết").check();
+  await page.getByRole("button", { name: "Lưu", exact: true }).click();
+  await expect(options).toHaveCount(3);
+});
 
 test("trang trí và hiệu ứng chỉ hiện ở theme có khai báo", async ({ page }) => {
   await open(page);
