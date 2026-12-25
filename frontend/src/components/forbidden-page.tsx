@@ -14,7 +14,7 @@ export function ForbiddenPage() {
       </p>
       <Link
         href="/"
-        className="mt-2 rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a]"
+        className="mt-2 rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover"
       >
         Về trang chủ
       </Link>

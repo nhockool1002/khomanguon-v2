@@ -25,10 +25,10 @@ export function PostRow({ post }: { post: PostSummary }) {
         )}
       </div>
       <div className="flex flex-col gap-1">
-        <Tooltip as="h3" content={post.title} className="text-sm font-semibold text-[#1d3557]">
+        <Tooltip as="h3" content={post.title} className="text-sm font-semibold text-brand">
           {post.title}
         </Tooltip>
-        <p className="font-mono text-xs text-[#5c6370]">
+        <p className="font-mono text-xs text-brand-muted">
           {post.author.displayName} · {formatDate(post.publishedAt ?? post.createdAt)}
         </p>
         {post.excerpt && (

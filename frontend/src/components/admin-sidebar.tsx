@@ -25,7 +25,7 @@ function groupIsActive(pathname: string, group: NavGroup): boolean {
 }
 
 const rowToneClass = (active: boolean) =>
-  active ? "bg-[#1d3557] text-white" : "text-zinc-300 hover:bg-white/10 hover:text-white";
+  active ? "bg-brand text-white" : "text-zinc-300 hover:bg-white/10 hover:text-white";
 
 const itemClass = (active: boolean) =>
   `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${rowToneClass(active)}`;
@@ -95,7 +95,7 @@ export function AdminSidebar() {
         type="button"
         onClick={() => setMobileOpen(true)}
         aria-label="Mở menu quản trị"
-        className="fixed left-3 top-3 z-30 flex items-center rounded-md bg-[#16181d] p-2 text-zinc-200 shadow-lg md:hidden"
+        className="fixed left-3 top-3 z-30 flex items-center rounded-md bg-brand-dark p-2 text-zinc-200 shadow-lg md:hidden"
       >
         <Menu size={20} strokeWidth={1.75} aria-hidden />
       </button>
@@ -109,7 +109,7 @@ export function AdminSidebar() {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-none flex-col gap-1 overflow-y-auto bg-[#16181d] px-3 py-6 transition-transform duration-200 md:static md:z-auto md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-none flex-col gap-1 overflow-y-auto bg-brand-dark px-3 py-6 transition-transform duration-200 md:static md:z-auto md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex items-center justify-between px-3 pb-3">
           <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">Quản trị</p>

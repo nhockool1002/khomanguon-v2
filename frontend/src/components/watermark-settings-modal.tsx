@@ -155,13 +155,13 @@ export function WatermarkSettingsModal({ onClose, onSaved }: { onClose: () => vo
                             presets: config.presets.map((p) => (p.id === preset.id ? { ...p, name: e.target.value } : p)),
                           })
                         }
-                        className="rounded border border-transparent px-1 text-sm font-medium text-zinc-800 hover:border-zinc-200 focus:border-[#1d3557] focus:outline-none"
+                        className="rounded border border-transparent px-1 text-sm font-medium text-zinc-800 hover:border-zinc-200 focus:border-brand focus:outline-none"
                       />
                       <span className="px-1 text-xs text-zinc-500">
                         {positionLabel(preset.x, preset.y)} · rộng {Math.round(preset.scale * 100)}% · đậm{" "}
                         {Math.round(preset.opacity * 100)}%
                         {config.autoApply.enabled && config.autoApply.presetId === preset.id && (
-                          <span className="ml-1 rounded bg-[#1d3557] px-1 text-[10px] text-white">Tự chèn</span>
+                          <span className="ml-1 rounded bg-brand px-1 text-[10px] text-white">Tự chèn</span>
                         )}
                       </span>
                     </div>
@@ -195,7 +195,7 @@ export function WatermarkSettingsModal({ onClose, onSaved }: { onClose: () => vo
             type="button"
             onClick={handleSave}
             disabled={!config || saving || config.presets.some((p) => !p.name.trim())}
-            className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-40"
+            className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-40"
           >
             {saving ? "Đang lưu..." : "Lưu cài đặt"}
           </button>

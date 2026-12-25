@@ -95,7 +95,7 @@ function TransactionDetail({ tx }: { tx: WalletTransaction }) {
   if (tx.type === "PURCHASE") {
     if (tx.postSlug) {
       return (
-        <Link href={`/bai-viet/${tx.postSlug}`} className="text-[#1d3557] hover:underline">
+        <Link href={`/bai-viet/${tx.postSlug}`} className="text-brand hover:underline">
           {tx.note ?? "Mua link tải"}
         </Link>
       );
@@ -221,7 +221,7 @@ export function WalletDashboard() {
 
   return (
     <div className="flex flex-1 flex-col gap-6 pb-10">
-      <div className="flex items-center gap-4 overflow-hidden rounded-lg border border-zinc-200 bg-gradient-to-br from-[#1d3557] to-[#16294a] p-5 text-white">
+      <div className="flex items-center gap-4 overflow-hidden rounded-lg border border-zinc-200 bg-gradient-to-br from-brand to-brand-hover p-5 text-white">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10">
           <WalletIcon size={22} strokeWidth={2} aria-hidden />
         </span>
@@ -249,7 +249,7 @@ export function WalletDashboard() {
                 type="button"
                 onClick={() => setChannel(value)}
                 className={`rounded-md px-3 py-1.5 transition-colors ${
-                  channel === value ? "bg-white text-[#1d3557] shadow-sm" : "text-zinc-500 hover:text-zinc-800"
+                  channel === value ? "bg-white text-brand shadow-sm" : "text-zinc-500 hover:text-zinc-800"
                 }`}
               >
                 {label}
@@ -264,7 +264,7 @@ export function WalletDashboard() {
           ) : (
             <div className="flex flex-col gap-4 rounded-lg border border-zinc-200 bg-white p-5">
               <p className="flex items-center gap-1.5 text-sm font-semibold text-zinc-800">
-                <Sparkles size={15} className="text-[#ffcf3f]" aria-hidden />
+                <Sparkles size={15} className="text-brand-accent-2" aria-hidden />
                 Nạp nhanh
               </p>
               {presets.length > 0 && (
@@ -284,18 +284,18 @@ export function WalletDashboard() {
                         }}
                         className={`relative flex min-h-[92px] flex-col items-center justify-center gap-1 rounded-lg border px-2 py-3 text-center transition-colors ${
                           selected
-                            ? "border-[#1d3557] bg-[#1d3557]/5"
+                            ? "border-brand bg-brand/5"
                             : isBestValue
-                              ? "border-[#ffcf3f] bg-[#fffaf0] hover:border-[#ff5da2]"
-                              : "border-zinc-200 hover:border-[#1d3557]/40"
+                              ? "border-brand-accent-2 bg-[#fffaf0] hover:border-brand-accent"
+                              : "border-zinc-200 hover:border-brand/40"
                         }`}
                       >
                         {isBestValue && (
-                          <span className="absolute -top-2.5 right-1/2 translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#ff5da2] to-[#ffcf3f] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white shadow-sm">
+                          <span className="absolute -top-2.5 right-1/2 translate-x-1/2 whitespace-nowrap rounded-full bg-gradient-to-r from-brand-accent to-brand-accent-2 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white shadow-sm">
                             Tốt nhất
                           </span>
                         )}
-                        <span className="whitespace-nowrap font-mono text-base font-bold text-[#1d3557]">
+                        <span className="whitespace-nowrap font-mono text-base font-bold text-brand">
                           {formatVnd(preset.vnd)}
                         </span>
                         <span className="whitespace-nowrap font-mono text-sm font-semibold text-emerald-600">
@@ -319,7 +319,7 @@ export function WalletDashboard() {
                     setAmountVnd(n > 0 ? n : null);
                   }}
                   placeholder="vd: 200000"
-                  className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+                  className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                 />
                 {amountVnd && !presets.some((p) => p.vnd === amountVnd) && (
                   <span className="text-xs text-zinc-400">
@@ -334,7 +334,7 @@ export function WalletDashboard() {
                 type="button"
                 onClick={handleCreateOrder}
                 disabled={creating || !amountVnd}
-                className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+                className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {creating ? "Đang tạo..." : "Tạo yêu cầu nạp"}
               </button>

@@ -137,7 +137,7 @@ export default function AdminCommentsPage() {
               setPage(1);
               setStatusFilter(e.target.value as CommentStatus | "");
             }}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           >
             <option value="">Tất cả trạng thái</option>
             <option value="PUBLISHED">Đã duyệt</option>
@@ -170,7 +170,7 @@ export default function AdminCommentsPage() {
               <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
                 <span className="font-medium text-zinc-800">{c.user.displayName}</span>
                 <span>·</span>
-                <Link href={`/bai-viet/${c.post.slug}`} target="_blank" className="text-[#1d3557] hover:underline">
+                <Link href={`/bai-viet/${c.post.slug}`} target="_blank" className="text-brand hover:underline">
                   {c.post.title}
                 </Link>
                 <span>·</span>
@@ -210,7 +210,7 @@ export default function AdminCommentsPage() {
                   type="button"
                   onClick={() => togglePin(c)}
                   disabled={busyId === c.id}
-                  className="rounded px-2 py-0.5 text-xs font-medium text-[#1d3557] hover:bg-zinc-100 disabled:opacity-50"
+                  className="rounded px-2 py-0.5 text-xs font-medium text-brand hover:bg-zinc-100 disabled:opacity-50"
                 >
                   {c.pinned ? "Bỏ ghim" : "Ghim"}
                 </button>

@@ -202,7 +202,7 @@ export default function AdminUsersPage() {
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Tìm theo email hoặc tên hiển thị..."
-          className="w-full max-w-sm rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="w-full max-w-sm rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
         <select
           value={source}
@@ -210,7 +210,7 @@ export default function AdminUsersPage() {
             setSource(e.target.value as RegisterSource | "");
             setPage(1);
           }}
-          className="rounded-md border border-zinc-300 px-2 py-2 text-sm text-zinc-700 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-2 py-2 text-sm text-zinc-700 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         >
           <option value="">Mọi nguồn đăng ký</option>
           <option value="WEB">Website</option>
@@ -254,7 +254,7 @@ export default function AdminUsersPage() {
                       href={`/nguoi-dung/${u.id}`}
                       target="_blank"
                       title="Xem trang hồ sơ công khai"
-                      className="hover:text-[#1d3557] hover:underline"
+                      className="hover:text-brand hover:underline"
                     >
                       {u.email}
                     </Link>
@@ -327,7 +327,7 @@ export default function AdminUsersPage() {
                         type="button"
                         onClick={() => sendResetPassword(u)}
                         disabled={busyId === u.id}
-                        className="rounded px-2 py-0.5 text-xs font-medium text-[#1d3557] hover:bg-zinc-100 disabled:opacity-50"
+                        className="rounded px-2 py-0.5 text-xs font-medium text-brand hover:bg-zinc-100 disabled:opacity-50"
                       >
                         Đặt lại mật khẩu
                       </button>

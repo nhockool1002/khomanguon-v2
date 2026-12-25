@@ -34,7 +34,7 @@ export default async function TagPage({
   return (
     <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 px-4 py-8">
       <nav className="flex items-center gap-1.5 font-mono text-xs text-zinc-500">
-        <Link href="/" className="hover:text-[#1d3557]">
+        <Link href="/" className="hover:text-brand">
           Trang chủ
         </Link>
         <span>/</span>

@@ -50,8 +50,8 @@ export function BookmarkButton({ postId }: { postId: string }) {
       aria-label={bookmarked ? "Bỏ lưu bài viết" : "Lưu bài viết"}
       className={`flex flex-none items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors disabled:opacity-50 ${
         bookmarked
-          ? "border-[#1d3557] bg-[#1d3557] text-white"
-          : "border-zinc-300 text-zinc-600 hover:border-[#1d3557] hover:text-[#1d3557]"
+          ? "border-brand bg-brand text-white"
+          : "border-zinc-300 text-zinc-600 hover:border-brand hover:text-brand"
       }`}
     >
       <Bookmark size={14} strokeWidth={2} fill={bookmarked ? "currentColor" : "none"} aria-hidden />

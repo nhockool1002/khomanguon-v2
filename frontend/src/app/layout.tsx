@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import localFont from "next/font/local";
 import "./globals.css";
-import "./theme-christmas.css";
+import "@/themes/styles.generated";
 import { AuthProvider } from "@/context/auth-context";
 import { RoleBadgesProvider } from "@/context/role-badges-context";
 import { GlobalLoadingBar } from "@/components/global-loading-bar";

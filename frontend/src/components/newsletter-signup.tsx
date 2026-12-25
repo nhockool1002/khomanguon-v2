@@ -52,12 +52,12 @@ export function NewsletterSignup() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Nhận bản tin bài viết mới hàng tuần qua email"
-          className="w-full flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="w-full flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
         <button
           type="submit"
           disabled={status === "loading"}
-          className="w-full flex-none rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50 sm:w-auto"
+          className="w-full flex-none rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50 sm:w-auto"
         >
           {status === "loading" ? "Đang gửi..." : "Đăng ký"}
         </button>

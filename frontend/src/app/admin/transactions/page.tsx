@@ -36,7 +36,7 @@ function TransactionDetail({ tx }: { tx: AdminWalletTransaction }) {
   if (tx.type === "PURCHASE") {
     if (tx.postSlug) {
       return (
-        <Link href={`/bai-viet/${tx.postSlug}`} className="text-[#1d3557] hover:underline" target="_blank">
+        <Link href={`/bai-viet/${tx.postSlug}`} className="text-brand hover:underline" target="_blank">
           {tx.note ?? "Mua link tải"}
         </Link>
       );
@@ -124,7 +124,7 @@ function SortableTh({
         type="button"
         onClick={() => onSort(sortKey)}
         className={`font-semibold uppercase tracking-wide hover:text-zinc-900 ${
-          active === sortKey ? "text-[#1d3557]" : ""
+          active === sortKey ? "text-brand" : ""
         }`}
       >
         {SORT_LABEL[sortKey]}
@@ -312,7 +312,7 @@ export default function AdminWalletTransactionsPage() {
             <select
               value={adjustDirection}
               onChange={(e) => setAdjustDirection(e.target.value as "credit" | "debit")}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+              className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             >
               <option value="credit">Cộng $P</option>
               <option value="debit">Trừ $P</option>
@@ -348,7 +348,7 @@ export default function AdminWalletTransactionsPage() {
               setType(e.target.value);
               setPage(1);
             }}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           >
             <option value="">Tất cả</option>
             {(Object.keys(TYPE_LABEL) as WalletTxType[]).map((t) => (
@@ -366,7 +366,7 @@ export default function AdminWalletTransactionsPage() {
               setStatus(e.target.value);
               setPage(1);
             }}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           >
             <option value="">Tất cả</option>
             {(Object.keys(STATUS_LABEL) as WalletTxStatus[]).map((s) => (

@@ -19,7 +19,7 @@ import { ErrorBanner, SuccessBanner } from "@/components/ui";
 import { ForbiddenPage } from "@/components/forbidden-page";
 
 const inputClass =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]";
+  "rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 
 const RATE_LIMIT_LABEL: Record<keyof Omit<RateLimitSettings, "enabled">, string> = {
   login: "Đăng nhập",
@@ -370,7 +370,7 @@ export default function GeneralSettingsPage() {
               <select
                 value={headerTitleFontFamily ?? ""}
                 onChange={(e) => setHeaderTitleFontFamily(e.target.value || null)}
-                className="w-44 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+                className="w-44 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
               >
                 <option value="">Mặc định</option>
                 {FONT_OPTIONS.map((f) => (
@@ -410,7 +410,7 @@ export default function GeneralSettingsPage() {
               <select
                 value={headerSloganFontFamily ?? ""}
                 onChange={(e) => setHeaderSloganFontFamily(e.target.value || null)}
-                className="w-44 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+                className="w-44 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
               >
                 <option value="">Mặc định</option>
                 {FONT_OPTIONS.map((f) => (
@@ -511,7 +511,7 @@ export default function GeneralSettingsPage() {
             </div>
             {headerBackgroundImageUrl && (
               <span
-                className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#1d3557] shadow"
+                className="pointer-events-none absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-brand shadow"
                 style={{ left: `${posX}%`, top: `${posY}%` }}
               />
             )}
@@ -563,7 +563,7 @@ export default function GeneralSettingsPage() {
           Bật thì trang Ví hiện tab &quot;International (Card)&quot; cho khách thanh toán thẻ qua Buy Me a
           Coffee (Admin đối soát tay). Tắt thì ẩn tab và chặn tạo yêu cầu mới — yêu cầu đã tạo vẫn báo
           đã thanh toán và được duyệt bình thường. Gói nạp, tỉ giá, link BMC cấu hình ở{" "}
-          <Link href="/admin/settings/intl-payment" className="font-medium text-[#1d3557] hover:underline">
+          <Link href="/admin/settings/intl-payment" className="font-medium text-brand hover:underline">
             Cài đặt thanh toán quốc tế
           </Link>
           . Chỉ bật sau khi đã kết nối Payout trên Buy Me a Coffee.
@@ -612,7 +612,7 @@ export default function GeneralSettingsPage() {
           đổi được) kèm nội dung bên dưới. Chỉ tài khoản có quyền{" "}
           <span className="font-mono">maintenance.bypass</span> mới truy cập được site bình thường
           (kèm banner cảnh báo) — gán quyền này cho role nào ở trang{" "}
-          <Link href="/admin/roles" className="font-medium text-[#1d3557] hover:underline">
+          <Link href="/admin/roles" className="font-medium text-brand hover:underline">
             Quản lý Permission
           </Link>
           . Admin luôn truy cập được kể cả không gán quyền này. Trang đăng nhập/đăng ký/quên mật
@@ -705,7 +705,7 @@ export default function GeneralSettingsPage() {
             href="https://www.google.com/recaptcha/admin"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-[#1d3557] hover:underline"
+            className="font-medium text-brand hover:underline"
           >
             google.com/recaptcha/admin
           </a>{" "}
@@ -734,7 +734,7 @@ export default function GeneralSettingsPage() {
           type="button"
           onClick={handleSaveRecaptcha}
           disabled={savingRecaptcha}
-          className="w-fit rounded-md border border-[#1d3557] px-3 py-1.5 text-sm font-medium text-[#1d3557] hover:bg-[#1d3557]/5 disabled:opacity-50"
+          className="w-fit rounded-md border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand/5 disabled:opacity-50"
         >
           {savingRecaptcha ? "Đang lưu..." : "Lưu reCAPTCHA"}
         </button>
@@ -742,7 +742,7 @@ export default function GeneralSettingsPage() {
 
       <p className="text-xs text-zinc-400">
         Google Analytics / Search Console đã chuyển sang trang{" "}
-        <Link href="/admin/settings/storage" className="font-medium text-[#1d3557] hover:underline">
+        <Link href="/admin/settings/storage" className="font-medium text-brand hover:underline">
           Cài đặt Provider
         </Link>
         .
@@ -752,7 +752,7 @@ export default function GeneralSettingsPage() {
         type="button"
         onClick={handleSave}
         disabled={saving || uploading}
-        className="w-fit rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+        className="w-fit rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
       >
         {saving ? "Đang lưu..." : "Lưu cấu hình"}
       </button>

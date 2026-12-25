@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ThemeDecor } from "@/components/theme-decor";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fetchPostBySlug } from "@/lib/public-api";
@@ -81,13 +82,13 @@ export default async function PostDetailPage({ params }: Props) {
       <div className="flex flex-col gap-6 lg:flex-row">
         <div className="flex flex-col gap-4 lg:flex-[3]">
           <nav className="flex items-center gap-1.5 font-mono text-xs text-zinc-500">
-            <Link href="/" className="hover:text-[#1d3557]">
+            <Link href="/" className="hover:text-brand">
               Trang chủ
             </Link>
             {post.category && (
               <>
                 <span>/</span>
-                <Link href={`/danh-muc/${post.category.slug}`} className="hover:text-[#1d3557]">
+                <Link href={`/danh-muc/${post.category.slug}`} className="hover:text-brand">
                   {post.category.name}
                 </Link>
               </>
@@ -102,8 +103,8 @@ export default async function PostDetailPage({ params }: Props) {
             <GradientUnderline />
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-xs text-[#5c6370]">
-            <span className="xmas-hat flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] text-[10px] uppercase text-white">
+          <div className="flex items-center gap-2 font-mono text-xs text-brand-muted">
+            <span className="theme-avatar flex h-6 w-6 items-center justify-center rounded-full bg-brand-alt text-[10px] uppercase text-white">
               {post.author.displayName.charAt(0)}
             </span>
             <StyledUserName styleRoleSlug={post.author.styleRoleSlug} userId={post.author.id}>
@@ -121,7 +122,7 @@ export default async function PostDetailPage({ params }: Props) {
                 <Link
                   key={tag.id}
                   href={`/the/${tag.slug}`}
-                  className="xmas-chip rounded-full border border-zinc-200 px-2.5 py-1 font-mono text-xs text-zinc-600 hover:border-[#1d3557] hover:text-[#1d3557]"
+                  className="theme-chip rounded-full border border-zinc-200 px-2.5 py-1 font-mono text-xs text-zinc-600 hover:border-brand hover:text-brand"
                 >
                   #{tag.name}
                 </Link>
@@ -139,11 +140,7 @@ export default async function PostDetailPage({ params }: Props) {
                   className="max-h-96 w-full rounded-lg object-cover"
                 />
               </span>
-              <span className="xmas-decor" aria-hidden>
-                <span className="xmas-bell" />
-                <span className="xmas-bell" />
-                <span className="xmas-santa" />
-              </span>
+              <ThemeDecor area="cover" items={3} />
             </div>
           )}
 

@@ -135,7 +135,7 @@ export default function AdminFeedbackPage() {
               setPage(1);
               setStatusFilter(e.target.value as FeedbackStatus | "");
             }}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           >
             <option value="">Tất cả trạng thái</option>
             <option value="PENDING">Chờ xử lý</option>
@@ -185,7 +185,7 @@ export default function AdminFeedbackPage() {
                         setReplyingId(f.id);
                         setReplyText("");
                       }}
-                      className="rounded px-2 py-0.5 text-xs font-medium text-[#1d3557] hover:bg-zinc-100"
+                      className="rounded px-2 py-0.5 text-xs font-medium text-brand hover:bg-zinc-100"
                     >
                       Phản hồi qua email
                     </button>
@@ -201,7 +201,7 @@ export default function AdminFeedbackPage() {
                 </div>
               )}
               {replyingId === f.id && (
-                <div className="flex flex-col gap-2 rounded-md border border-[#1d3557]/30 bg-[#1d3557]/5 p-2">
+                <div className="flex flex-col gap-2 rounded-md border border-brand/30 bg-brand/5 p-2">
                   <label className="flex flex-col gap-1 text-xs text-zinc-600">
                     Phản hồi gửi tới {contactEmail(f)} — đánh dấu đã xử lý sau khi gửi thành công
                     <textarea
@@ -211,7 +211,7 @@ export default function AdminFeedbackPage() {
                       maxLength={5000}
                       autoFocus
                       placeholder="Nhập nội dung phản hồi..."
-                      className="resize-y rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+                      className="resize-y rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                     />
                   </label>
                   <div className="flex items-center gap-2">
@@ -219,7 +219,7 @@ export default function AdminFeedbackPage() {
                       type="button"
                       onClick={() => sendReply(f)}
                       disabled={busyId === f.id || !replyText.trim()}
-                      className="rounded-md bg-[#1d3557] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+                      className="rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover disabled:opacity-50"
                     >
                       {busyId === f.id ? "Đang gửi..." : "Gửi phản hồi"}
                     </button>
@@ -234,7 +234,7 @@ export default function AdminFeedbackPage() {
                 </div>
               )}
               {f.status === "RESOLVED" && f.replyMessage && (
-                <div className="rounded-md border-l-4 border-[#1d3557] bg-zinc-50 px-3 py-2">
+                <div className="rounded-md border-l-4 border-brand bg-zinc-50 px-3 py-2">
                   <p className="text-xs font-medium text-zinc-500">Phản hồi đã gửi</p>
                   <p className="whitespace-pre-wrap text-sm text-zinc-800">{f.replyMessage}</p>
                 </div>

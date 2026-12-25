@@ -26,8 +26,8 @@ export function SortLinks({
         href={buildHref("newest")}
         className={`rounded-full border px-2.5 py-1 ${
           sort === "newest"
-            ? "border-[#1d3557] bg-[#1d3557] text-white"
-            : "border-zinc-200 hover:border-[#1d3557] hover:text-[#1d3557]"
+            ? "border-brand bg-brand text-white"
+            : "border-zinc-200 hover:border-brand hover:text-brand"
         }`}
       >
         Mới nhất
@@ -36,8 +36,8 @@ export function SortLinks({
         href={buildHref("popular")}
         className={`rounded-full border px-2.5 py-1 ${
           sort === "popular"
-            ? "border-[#1d3557] bg-[#1d3557] text-white"
-            : "border-zinc-200 hover:border-[#1d3557] hover:text-[#1d3557]"
+            ? "border-brand bg-brand text-white"
+            : "border-zinc-200 hover:border-brand hover:text-brand"
         }`}
       >
         Phổ biến

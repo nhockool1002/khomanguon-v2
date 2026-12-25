@@ -9,10 +9,32 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Bảng màu thương hiệu. Theme đổi màu bằng cách khai báo lại các biến --theme-* trong
+     themes/<id>/theme.css, không ghi đè từng class. */
+  --theme-brand: #1d3557;
+  --theme-brand-hover: #16294a;
+  --theme-brand-alt: #2b3f5c;
+  --theme-brand-accent: #ff5da2;
+  --theme-brand-accent-2: #ffcf3f;
+  --theme-brand-dark: #16181d;
+  --theme-brand-muted: #5c6370;
+}
+
+/* Chỗ cắm trang trí (components/theme-decor.tsx) — ẩn cho tới khi theme tự bật. */
+.theme-decor {
+  display: none;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-brand: var(--theme-brand);
+  --color-brand-hover: var(--theme-brand-hover);
+  --color-brand-alt: var(--theme-brand-alt);
+  --color-brand-accent: var(--theme-brand-accent);
+  --color-brand-accent-2: var(--theme-brand-accent-2);
+  --color-brand-dark: var(--theme-brand-dark);
+  --color-brand-muted: var(--theme-brand-muted);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -37,7 +59,7 @@ body {
  * được nên đổi hẳn sang Tiptap).
  */
 .prose :is(h1, h2, h3, h4) {
-  color: #1d3557;
+  color: var(--theme-brand);
   font-weight: 700;
 }
 
@@ -54,18 +76,18 @@ body {
   margin-right: 0.55em;
   vertical-align: -0.05em;
   border-radius: 2px;
-  background: linear-gradient(180deg, #ff5da2, #ffcf3f);
+  background: linear-gradient(180deg, var(--theme-brand-accent), var(--theme-brand-accent-2));
 }
 
 .prose h3 {
-  color: #2b3f5c;
+  color: var(--theme-brand-alt);
 }
 
 .prose h4 {
   font-size: 0.95em;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: #5c6370;
+  color: var(--theme-brand-muted);
 }
 
 .prose blockquote {
@@ -76,7 +98,7 @@ body {
   padding: 0.9em 1.25em 0.9em 2.75em;
   font-style: italic;
   color: #3f3f46;
-  box-shadow: inset 3px 0 0 0 #ff5da2;
+  box-shadow: inset 3px 0 0 0 var(--theme-brand-accent);
 }
 
 .prose blockquote::before {
@@ -88,7 +110,7 @@ body {
   line-height: 1;
   font-style: normal;
   font-weight: 700;
-  background: linear-gradient(90deg, #ff5da2, #ffcf3f);
+  background: linear-gradient(90deg, var(--theme-brand-accent), var(--theme-brand-accent-2));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

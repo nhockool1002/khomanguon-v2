@@ -151,13 +151,13 @@ function SortableSlideRow({
           value={slide.caption}
           onChange={(e) => onChange({ caption: e.target.value })}
           placeholder="Chú thích (tuỳ chọn)"
-          className="rounded-md border border-zinc-300 px-2 py-1 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-2 py-1 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
         <input
           value={slide.linkUrl}
           onChange={(e) => onChange({ linkUrl: e.target.value })}
           placeholder="Link khi bấm vào ảnh (tuỳ chọn)"
-          className="rounded-md border border-zinc-300 px-2 py-1 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-2 py-1 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
       </div>
       <button

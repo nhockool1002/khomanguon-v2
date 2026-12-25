@@ -28,7 +28,7 @@ const STATUS_COLOR: Record<IntlTopupStatus, string> = {
 };
 
 const inputClass =
-  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]";
+  "rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 
 function fmt(date: string | null): string {
   return date ? new Date(date).toLocaleString("vi-VN") : "—";
@@ -217,7 +217,7 @@ export default function AdminIntlTopupPage() {
           {items.map((o) => (
             <div key={o.id} className="flex flex-col gap-2 rounded-md border border-zinc-200 bg-white p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="select-all font-mono text-base font-bold text-[#1d3557]">{o.code}</span>
+                <span className="select-all font-mono text-base font-bold text-brand">{o.code}</span>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLOR[o.status]}`}>
                   {STATUS_LABEL[o.status]}
                 </span>
@@ -273,7 +273,7 @@ export default function AdminIntlTopupPage() {
                 <button
                   type="button"
                   onClick={() => downloadInvoice(o).catch((err: Error) => setError(err.message))}
-                  className="self-start rounded px-2 py-0.5 text-xs font-medium text-[#1d3557] hover:bg-zinc-100"
+                  className="self-start rounded px-2 py-0.5 text-xs font-medium text-brand hover:bg-zinc-100"
                 >
                   Tải invoice {o.invoiceNumber}
                 </button>

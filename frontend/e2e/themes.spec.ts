@@ -1,0 +1,137 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const API = "http://localhost:4000";
+const POST = "/bai-viet/bai-1";
+
+const COLORS = { christmas: "#165b33", default: "#1d3557", tet: "#a3121b" };
+
+const brandColor = (page: Page) =>
+  page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--theme-brand").trim());
+
+const background = (page: Page, selector: string) =>
+  page.locator(selector).first().evaluate((el) => getComputedStyle(el).backgroundImage);
+
+const pickTheme = (page: Page, id: string) => page.getByLabel("Chọn giao diện").selectOption(id);
+
+async function logIn(page: Page) {
+  const json = (body: unknown) => ({ contentType: "application/json", body: JSON.stringify(body), headers: {
+    "access-control-allow-origin": "http://localhost:3000",
+    "access-control-allow-credentials": "true",
+  } });
+  await page.route(`${API}/auth/refresh`, (r) => r.fulfill(json({ accessToken: "test" })));
+  await page.route(`${API}/users/me`, (r) =>
+    r.fulfill(json({ id: "u1", email: "a@example.com", displayName: "Kang", avatarUrl: null, emailVerified: true, permissionKeys: [], showPostPopup: false })),
+  );
+  await page.route(`${API}/notifications/unread-count`, (r) => r.fulfill(json({ count: 1 })));
+  await page.route(`${API}/notifications?limit=10`, (r) => r.fulfill(json({ items: [], total: 0 })));
+}
+
+const noPageErrors = (page: Page) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  return errors;
+};
+
+test("dropdown liệt kê đủ theme, mặc định là Giáng Sinh", async ({ page }) => {
+  const errors = noPageErrors(page);
+  await page.goto(POST);
+  await expect(page.getByLabel("Chọn giao diện").locator("option")).toHaveText([
+    "🎄 Giáng Sinh",
+    "☀️ Mặc định",
+    "🧧 Tết",
+  ]);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "christmas");
+  expect(errors).toEqual([]);
+});
+
+for (const [id, color] of Object.entries(COLORS)) {
+  test(`${id}: đổi màu, nhớ lựa chọn sau khi tải lại`, async ({ page }, info) => {
+    await page.goto(POST);
+    await pickTheme(page, id);
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", id);
+    expect(await brandColor(page)).toBe(color);
+    // Tiện ích Tailwind (bg-brand) phải đi theo biến của theme.
+    const button = page.locator("aside button.bg-brand").first();
+    const rgb = color.match(/\w\w/g)!.map((h) => parseInt(h, 16)).join(", ");
+    await expect(button).toHaveCSS("background-color", `rgb(${rgb})`);
+    await expect(page.locator(".view-badge").first()).toBeAttached();
+    await info.attach(id, { body: await page.screenshot(), contentType: "image/png" });
+    await page.screenshot({ path: `e2e/screenshots/post-${id}.png`, fullPage: true });
+  });
+}
+
+test("trang trí và hiệu ứng chỉ hiện ở theme có khai báo", async ({ page }) => {
+  await page.goto(POST);
+  const decor = page.locator(".theme-decor-header");
+  await expect(decor).toBeVisible({ visible: true });
+  await expect(page.locator("canvas.theme-effect")).toHaveCount(1);
+  expect(await background(page, ".theme-decor-header > :nth-child(1)")).toContain("christmas/bell-3d.png");
+  expect(await background(page, ".theme-decor-header > :nth-child(3)")).toContain("christmas/santa-3d.png");
+
+  await pickTheme(page, "tet");
+  await expect(page.locator("canvas.theme-effect")).toHaveCount(1);
+  expect(await background(page, ".theme-decor-header > :nth-child(1)")).toContain("tet/lantern.png");
+
+  await pickTheme(page, "default");
+  await expect(decor).toBeHidden();
+  await expect(page.locator("canvas.theme-effect")).toHaveCount(0);
+});
+
+test("bật giảm chuyển động: không có hiệu ứng rơi, chuông đứng yên", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(POST);
+  await expect(page.locator(".theme-decor-header > :nth-child(3)")).toHaveCSS("animation-name", "none");
+  const drawn = await page.locator("canvas.theme-effect").evaluate((c: HTMLCanvasElement) => c.width);
+  expect(drawn).toBe(300); // canvas chưa từng được khởi tạo (kích thước mặc định)
+});
+
+test("ảnh của mọi theme đều tải được", async ({ page }) => {
+  const failed: string[] = [];
+  page.on("response", (r) => {
+    if (r.url().includes("/themes/") && !r.ok()) failed.push(r.url());
+  });
+  await page.goto(POST);
+  for (const id of ["tet", "default", "christmas"]) {
+    await pickTheme(page, id);
+    await page.waitForLoadState("networkidle");
+  }
+  expect(failed).toEqual([]);
+});
+
+for (const id of Object.keys(COLORS)) {
+  test(`${id}: đã đăng nhập — bảng thông báo nằm trên trang trí`, async ({ page }) => {
+    await logIn(page);
+    await page.goto(POST);
+    await pickTheme(page, id);
+    await page.getByRole("button", { name: "Thông báo" }).first().click();
+    const panel = page.getByText("Thông báo", { exact: true }).locator("xpath=ancestor::div[contains(@class,'absolute')][1]");
+    await expect(panel).toBeVisible();
+    // Phần dưới của bảng đè qua vùng dây đèn/chuông: phần tử trên cùng tại đó phải thuộc bảng.
+    const onTop = await panel.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return [0.15, 0.5, 0.85].every((x) =>
+        [0.5, 0.95].every((y) => el.contains(document.elementFromPoint(r.x + r.width * x, r.y + r.height * y))),
+      );
+    });
+    expect(onTop).toBe(true);
+    await page.screenshot({ path: `e2e/screenshots/notification-${id}.png` });
+  });
+}
+
+test("trang chủ có khối đang online", async ({ page }) => {
+  await page.goto("/?page=1");
+  await expect(page.getByLabel("Đang online")).toContainText("3 người đang online");
+  await expect(page.getByLabel("Đang online")).toContainText("Kang, 2 khách");
+});
+
+test("điện thoại: không tràn ngang ở cả ba theme", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(POST);
+  for (const id of Object.keys(COLORS)) {
+    await page.evaluate((t) => localStorage.setItem("kmn-theme", t), id);
+    await page.reload();
+    expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(375);
+    await page.screenshot({ path: `e2e/screenshots/mobile-${id}.png` });
+  }
+});

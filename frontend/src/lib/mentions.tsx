@@ -14,7 +14,7 @@ export function renderMentionText(content: string): ReactNode[] {
     const index = match.index ?? 0;
     if (index > lastIndex) parts.push(content.slice(lastIndex, index));
     parts.push(
-      <span key={`mention-${key++}`} className="font-medium text-[#1d3557]">
+      <span key={`mention-${key++}`} className="font-medium text-brand">
         @{displayName}
       </span>,
     );

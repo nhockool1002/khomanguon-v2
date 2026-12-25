@@ -39,7 +39,7 @@ export function SeoPanel({
           maxLength={70}
           onChange={(e) => onMetaTitleChange(e.target.value)}
           placeholder={fallbackTitle}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
       </label>
 
@@ -56,7 +56,7 @@ export function SeoPanel({
           rows={3}
           onChange={(e) => onMetaDescriptionChange(e.target.value)}
           placeholder={fallbackDescription}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
       </label>
 
@@ -66,7 +66,7 @@ export function SeoPanel({
           value={canonicalUrl}
           onChange={(e) => onCanonicalUrlChange(e.target.value)}
           placeholder="https://khomanguon.vn/..."
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
       </label>
 

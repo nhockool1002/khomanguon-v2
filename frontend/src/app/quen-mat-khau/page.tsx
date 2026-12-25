@@ -54,7 +54,7 @@ export default function ForgotPasswordPage() {
           Gửi link đặt lại mật khẩu
         </SubmitButton>
         <p className="text-center text-sm text-zinc-500">
-          <Link href="/dang-nhap" className="text-[#1d3557] hover:underline">
+          <Link href="/dang-nhap" className="text-brand hover:underline">
             Quay lại đăng nhập
           </Link>
         </p>

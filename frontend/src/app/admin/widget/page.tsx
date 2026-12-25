@@ -132,7 +132,7 @@ export default function AdminWidgetPage() {
           <select
             value={newType}
             onChange={(e) => setNewType(e.target.value as WidgetType)}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           >
             {WIDGET_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -143,7 +143,7 @@ export default function AdminWidgetPage() {
           <button
             type="button"
             onClick={handleCreate}
-            className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a]"
+            className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover"
           >
             + Thêm widget
           </button>
@@ -247,7 +247,7 @@ function WidgetEditPanel({
         <input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
       </label>
 
@@ -262,7 +262,7 @@ function WidgetEditPanel({
             max={20}
             value={limit}
             onChange={(e) => setLimit(Math.max(1, Number(e.target.value) || 1))}
-            className="w-32 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="w-32 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
         </label>
       )}
@@ -280,7 +280,7 @@ function WidgetEditPanel({
             value={html}
             onChange={(e) => setHtml(e.target.value)}
             rows={6}
-            className="rounded-md border border-zinc-300 px-3 py-2 font-mono text-xs outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 font-mono text-xs outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
         </label>
       )}
@@ -296,7 +296,7 @@ function WidgetEditPanel({
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as "newest" | "oldest")}
-              className="w-48 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+              className="w-48 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             >
               <option value="newest">Mới nhất trước</option>
               <option value="oldest">Cũ nhất trước</option>
@@ -331,7 +331,7 @@ function WidgetEditPanel({
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
         >
           {saving ? "Đang lưu..." : "Lưu"}
         </button>
@@ -371,7 +371,7 @@ function UserPicker({
   if (value) {
     return (
       <div className="flex items-center gap-2 rounded-md border border-zinc-300 px-3 py-2 text-sm">
-        <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#2b3f5c] text-[10px] uppercase text-white">
+        <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand-alt text-[10px] uppercase text-white">
           {value.displayName.charAt(0)}
         </span>
         {value.displayName}
@@ -395,7 +395,7 @@ function UserPicker({
           if (!e.target.value.trim()) setResults([]);
         }}
         placeholder="Gõ tên user..."
-        className="w-64 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+        className="w-64 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
       />
       {results.length > 0 && (
         <div className="absolute z-10 mt-1 w-64 overflow-hidden rounded-md border border-zinc-200 bg-white shadow-lg">
@@ -410,7 +410,7 @@ function UserPicker({
               }}
               className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-zinc-50"
             >
-              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-[#2b3f5c] text-[10px] uppercase text-white">
+              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-brand-alt text-[10px] uppercase text-white">
                 {u.displayName.charAt(0)}
               </span>
               {u.displayName}

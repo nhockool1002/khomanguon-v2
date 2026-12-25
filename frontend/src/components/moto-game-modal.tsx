@@ -38,7 +38,7 @@ export function MotoGameModal({ open, onClose }: { open: boolean; onClose: () =>
         aria-modal="true"
         aria-label={MOTO_GAME_LABEL}
         // Rộng tối đa 1100px nhưng không vượt quá chiều cao màn hình (giữ 16:9 + chừa thanh tiêu đề).
-        className="w-full max-w-[min(1100px,calc((100vh-90px)*16/9))] overflow-hidden rounded-lg bg-[#16181d] shadow-2xl"
+        className="w-full max-w-[min(1100px,calc((100vh-90px)*16/9))] overflow-hidden rounded-lg bg-brand-dark shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 py-1.5 pl-4 pr-1.5">

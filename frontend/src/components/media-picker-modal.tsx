@@ -217,7 +217,7 @@ export function MediaPickerModal({
             </p>
             {autoWm?.enabled && (
               <label className="mt-1 flex items-center gap-1.5 text-xs text-zinc-500">
-                <span className="rounded bg-[#1d3557]/10 px-1.5 py-0.5 text-[#1d3557]">
+                <span className="rounded bg-brand/10 px-1.5 py-0.5 text-brand">
                   Ảnh tải lên tự chèn watermark: {autoWm.presetName}
                 </span>
                 <input type="checkbox" checked={skipWatermark} onChange={(e) => setSkipWatermark(e.target.checked)} />
@@ -226,7 +226,7 @@ export function MediaPickerModal({
             )}
           </div>
           <div className="flex items-center gap-2">
-            <label className="w-fit cursor-pointer rounded-md bg-[#1d3557] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#16294a]">
+            <label className="w-fit cursor-pointer rounded-md bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-hover">
               {uploading ? "Đang tải lên..." : "＋ Tải ảnh lên"}
               <input
                 type="file"
@@ -254,7 +254,7 @@ export function MediaPickerModal({
             onClick={() => handleTabChange(LOCAL_SOURCE)}
             className={`px-3 py-1.5 text-sm font-medium ${
               activeSource === LOCAL_SOURCE
-                ? "border-b-2 border-[#1d3557] text-[#1d3557]"
+                ? "border-b-2 border-brand text-brand"
                 : "text-zinc-500 hover:text-zinc-700"
             }`}
           >
@@ -267,7 +267,7 @@ export function MediaPickerModal({
               onClick={() => handleTabChange(t.id)}
               className={`px-3 py-1.5 text-sm font-medium ${
                 activeSource === t.id
-                  ? "border-b-2 border-[#1d3557] text-[#1d3557]"
+                  ? "border-b-2 border-brand text-brand"
                   : "text-zinc-500 hover:text-zinc-700"
               }`}
             >
@@ -283,7 +283,7 @@ export function MediaPickerModal({
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Tìm theo tên tệp..."
-            className="max-w-sm flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="max-w-sm flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
           <button
             type="submit"
@@ -316,7 +316,7 @@ export function MediaPickerModal({
                     }}
                     title={file.fileName}
                     className={`group relative flex aspect-square overflow-hidden rounded-md border-2 bg-zinc-100 transition-colors ${
-                      isSelected ? "border-[#1d3557]" : "border-transparent hover:border-zinc-300"
+                      isSelected ? "border-brand" : "border-transparent hover:border-zinc-300"
                     }`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -326,7 +326,7 @@ export function MediaPickerModal({
                       className="h-full w-full object-cover"
                     />
                     {isSelected && (
-                      <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#1d3557] text-xs text-white">
+                      <span className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-xs text-white">
                         ✓
                       </span>
                     )}
@@ -377,7 +377,7 @@ export function MediaPickerModal({
               type="button"
               onClick={handleConfirm}
               disabled={selectedPaths.size === 0}
-              className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+              className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
             >
               {multiple ? "Chèn vào bài viết" : "Chọn ảnh"}
             </button>

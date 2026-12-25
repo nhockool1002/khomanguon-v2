@@ -96,7 +96,7 @@ export function SliderPickerModal({
                     onSelect(slider);
                     onClose();
                   }}
-                  className="flex flex-col overflow-hidden rounded-md border-2 border-transparent bg-zinc-100 text-left transition-colors hover:border-[#1d3557]"
+                  className="flex flex-col overflow-hidden rounded-md border-2 border-transparent bg-zinc-100 text-left transition-colors hover:border-brand"
                 >
                   <div className="aspect-video w-full overflow-hidden bg-zinc-200">
                     {slider.slides[0] ? (

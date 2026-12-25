@@ -111,8 +111,29 @@ jobs:
       - name: Lint
         run: pnpm run lint
 
+      - name: Unit tests (theme)
+        run: pnpm run test
+
+      # Test trình duyệt cần API lúc build (trang render sẵn) — chạy API giả nền cho cả build lẫn test.
+      - name: Start mock API
+        run: nohup node e2e/mock-api.mjs > /tmp/mock-api.log 2>&1 &
+
       - name: Build
         run: pnpm run build
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: pnpm run test:e2e
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: theme-screenshots
+          path: frontend/e2e/screenshots
+          if-no-files-found: ignore
 
   # Chỉ chạy khi push thẳng vào main (không chạy cho PR) và job "backend" ở trên đã xanh.
   # Yêu cầu đã deploy thủ công 1 lần theo Deploy_Checklist.md (repo đã clone sẵn ở

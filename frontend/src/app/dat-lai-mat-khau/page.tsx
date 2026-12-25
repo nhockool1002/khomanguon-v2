@@ -43,7 +43,7 @@ function ResetPasswordForm() {
       <AuthCard title="Đặt lại mật khẩu">
         <ErrorBanner message="Link đặt lại mật khẩu không hợp lệ — thiếu mã xác nhận." />
         <p className="mt-4 text-center text-sm">
-          <Link href="/quen-mat-khau" className="text-[#1d3557] hover:underline">
+          <Link href="/quen-mat-khau" className="text-brand hover:underline">
             Yêu cầu link mới
           </Link>
         </p>

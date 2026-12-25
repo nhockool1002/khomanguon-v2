@@ -255,7 +255,7 @@ export function PostForm({
               maxLength={500}
               onChange={(e) => setExcerpt(e.target.value)}
               rows={2}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+              className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             />
           </label>
           {/* KHÔNG dùng <label> bọc RichTextEditor — RichTextEditor chứa nhiều <input> thật (màu chữ,
@@ -299,7 +299,7 @@ export function PostForm({
                 type="button"
                 onClick={() => submitWithStatus("PENDING_REVIEW")}
                 disabled={saving}
-                className="rounded-md border border-[#1d3557] px-3 py-1.5 text-sm font-medium text-[#1d3557] hover:bg-[#1d3557]/5 disabled:opacity-50"
+                className="rounded-md border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand/5 disabled:opacity-50"
               >
                 Gửi duyệt
               </button>
@@ -307,7 +307,7 @@ export function PostForm({
                 type="button"
                 onClick={() => submitWithStatus("PUBLISHED")}
                 disabled={saving}
-                className="rounded-md bg-[#1d3557] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+                className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {saving ? "Đang lưu..." : "Xuất bản"}
               </button>
@@ -321,7 +321,7 @@ export function PostForm({
                   href={`/bai-viet/${initial.slug}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-xs font-medium text-[#1d3557] hover:underline"
+                  className="text-xs font-medium text-brand hover:underline"
                 >
                   Xem bài viết →
                 </a>
@@ -346,7 +346,7 @@ export function PostForm({
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+              className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             >
               <option value="">— Không chọn —</option>
               {categories.map((c) => (
@@ -378,8 +378,8 @@ export function PostForm({
                       onClick={() => toggleTag(t.id)}
                       className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${
                         active
-                          ? "border-[#1d3557] bg-[#1d3557] text-white"
-                          : "border-zinc-300 text-zinc-600 hover:border-[#1d3557] hover:text-[#1d3557]"
+                          ? "border-brand bg-brand text-white"
+                          : "border-zinc-300 text-zinc-600 hover:border-brand hover:text-brand"
                       }`}
                     >
                       {t.name}
@@ -400,7 +400,7 @@ export function PostForm({
                 }}
                 placeholder="Nhập tên tag mới rồi Enter..."
                 disabled={creatingTag}
-                className="flex-1 rounded-md border border-zinc-300 px-3 py-1.5 text-xs text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557] disabled:opacity-50"
+                className="flex-1 rounded-md border border-zinc-300 px-3 py-1.5 text-xs text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand disabled:opacity-50"
               />
               <button
                 type="button"
@@ -440,7 +440,7 @@ export function PostForm({
               onChange={(e) => setJsonLd(e.target.value)}
               rows={4}
               placeholder='Để trống = tự sinh (schema.org/Article). Nhập JSON hợp lệ để ghi đè, vd: {"@context":"https://schema.org",...}'
-              className="rounded-md border border-zinc-300 px-3 py-2 font-mono text-xs text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+              className="rounded-md border border-zinc-300 px-3 py-2 font-mono text-xs text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             />
             <span className="text-xs text-zinc-400">
               Dữ liệu có cấu trúc cho Google (rich snippet) — để trống thì hệ thống tự tạo từ tiêu

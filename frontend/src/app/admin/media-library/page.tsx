@@ -320,7 +320,7 @@ export default function MediaLibraryPage() {
         >
           {selectMode ? "Thoát chọn nhiều" : "☑ Chọn nhiều / Watermark"}
         </button>
-        <label className="w-fit cursor-pointer rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a]">
+        <label className="w-fit cursor-pointer rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover">
           {uploading ? "Đang tải lên..." : "＋ Tải tệp lên"}
           <input
             type="file"
@@ -333,7 +333,7 @@ export default function MediaLibraryPage() {
         </label>
         {autoWm?.enabled && (
           <label className="flex w-full items-center justify-end gap-1.5 text-xs text-zinc-500">
-            <span className="rounded bg-[#1d3557]/10 px-1.5 py-0.5 text-[#1d3557]">
+            <span className="rounded bg-brand/10 px-1.5 py-0.5 text-brand">
               Tự chèn watermark: {autoWm.presetName}
             </span>
             <input type="checkbox" checked={skipWatermark} onChange={(e) => setSkipWatermark(e.target.checked)} />
@@ -347,8 +347,8 @@ export default function MediaLibraryPage() {
       <SuccessBanner message={message} />
 
       {selectMode && (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border border-[#1d3557]/30 bg-[#1d3557]/5 px-3 py-2 text-sm">
-          <span className="font-medium text-[#1d3557]">Đã chọn {picked.size} ảnh</span>
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-brand/30 bg-brand/5 px-3 py-2 text-sm">
+          <span className="font-medium text-brand">Đã chọn {picked.size} ảnh</span>
           <button type="button" onClick={pickCurrentPage} className="rounded px-2 py-1 text-zinc-700 hover:bg-white">
             Chọn cả trang này
           </button>
@@ -369,7 +369,7 @@ export default function MediaLibraryPage() {
             type="button"
             onClick={() => setWatermarkFiles(Array.from(picked.values()))}
             disabled={picked.size === 0}
-            className="ml-auto rounded-md bg-[#1d3557] px-3 py-1.5 font-medium text-white hover:bg-[#16294a] disabled:opacity-40"
+            className="ml-auto rounded-md bg-brand px-3 py-1.5 font-medium text-white hover:bg-brand-hover disabled:opacity-40"
           >
             Chèn watermark ({picked.size})
           </button>
@@ -383,7 +383,7 @@ export default function MediaLibraryPage() {
           onClick={() => handleTabChange(LOCAL_SOURCE)}
           className={`px-3 py-1.5 text-sm font-medium ${
             activeSource === LOCAL_SOURCE
-              ? "border-b-2 border-[#1d3557] text-[#1d3557]"
+              ? "border-b-2 border-brand text-brand"
               : "text-zinc-500 hover:text-zinc-700"
           }`}
         >
@@ -396,7 +396,7 @@ export default function MediaLibraryPage() {
             onClick={() => handleTabChange(t.id)}
             className={`px-3 py-1.5 text-sm font-medium ${
               activeSource === t.id
-                ? "border-b-2 border-[#1d3557] text-[#1d3557]"
+                ? "border-b-2 border-brand text-brand"
                 : "text-zinc-500 hover:text-zinc-700"
             }`}
           >
@@ -410,7 +410,7 @@ export default function MediaLibraryPage() {
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Tìm theo tên tệp..."
-          className="flex-1 max-w-sm rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="flex-1 max-w-sm rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
         <button
           type="submit"
@@ -508,8 +508,8 @@ export default function MediaLibraryPage() {
                 if (!selectMode) setSelected(file);
                 else if (isWatermarkable(file.mimeType)) togglePick(file);
               }}
-              className={`group relative flex aspect-square overflow-hidden rounded-md border bg-zinc-100 transition-colors hover:border-[#1d3557] ${
-                picked.has(file.path) ? "border-[#1d3557] ring-2 ring-[#1d3557]" : "border-zinc-200"
+              className={`group relative flex aspect-square overflow-hidden rounded-md border bg-zinc-100 transition-colors hover:border-brand ${
+                picked.has(file.path) ? "border-brand ring-2 ring-brand" : "border-zinc-200"
               } ${selectMode && !isWatermarkable(file.mimeType) ? "cursor-not-allowed opacity-40" : ""}`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -522,7 +522,7 @@ export default function MediaLibraryPage() {
                 <span
                   className={`absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded border text-xs font-bold ${
                     picked.has(file.path)
-                      ? "border-[#1d3557] bg-[#1d3557] text-white"
+                      ? "border-brand bg-brand text-white"
                       : "border-zinc-400 bg-white/90 text-transparent"
                   }`}
                 >
@@ -620,7 +620,7 @@ export default function MediaLibraryPage() {
                   <ul className="flex max-h-32 flex-col gap-0.5 overflow-y-auto text-zinc-600">
                     {selectedUsage.data.posts.map((p) => (
                       <li key={p.id}>
-                        <a href={`/admin/posts/${p.id}`} className="text-[#1d3557] hover:underline">
+                        <a href={`/admin/posts/${p.id}`} className="text-brand hover:underline">
                           {p.title}
                         </a>{" "}
                         <span className="text-zinc-400">({p.status})</span>
@@ -636,7 +636,7 @@ export default function MediaLibraryPage() {
                 <button
                   type="button"
                   onClick={() => setWatermarkFiles([selected])}
-                  className="mt-auto rounded-md bg-[#1d3557] px-2 py-1.5 text-xs font-medium text-white hover:bg-[#16294a]"
+                  className="mt-auto rounded-md bg-brand px-2 py-1.5 text-xs font-medium text-white hover:bg-brand-hover"
                 >
                   Chèn watermark
                 </button>

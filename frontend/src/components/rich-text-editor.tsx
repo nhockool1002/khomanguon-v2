@@ -122,7 +122,7 @@ function ToolbarButton({
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
       className={`flex h-8 w-8 items-center justify-center rounded transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
-        active ? "bg-[#1d3557] text-white" : "text-zinc-700 hover:bg-zinc-100"
+        active ? "bg-brand text-white" : "text-zinc-700 hover:bg-zinc-100"
       }`}
     >
       {children}
@@ -490,7 +490,7 @@ export function RichTextEditor({
   return (
     // Không dùng overflow-hidden ở đây (dù tiện để bo góc) — nó chặn position:sticky của Toolbar.
     // Góc trên đã bo bằng rounded-t-md trên chính Toolbar.
-    <div className="rounded-md border border-zinc-300 focus-within:border-[#1d3557] focus-within:ring-1 focus-within:ring-[#1d3557]">
+    <div className="rounded-md border border-zinc-300 focus-within:border-brand focus-within:ring-1 focus-within:ring-brand">
       <Toolbar
         editor={editor}
         onOpenMediaPicker={() => setMediaModalOpen(true)}

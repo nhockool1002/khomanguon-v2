@@ -107,7 +107,7 @@ export default function AdminLinkReportsPage() {
               setPage(1);
               setStatusFilter(e.target.value as LinkReportStatus | "");
             }}
-            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           >
             <option value="">Tất cả trạng thái</option>
             <option value="PENDING">Chờ xử lý</option>
@@ -143,7 +143,7 @@ export default function AdminLinkReportsPage() {
                 <Link
                   href={`/bai-viet/${r.downloadLink.post.slug}`}
                   target="_blank"
-                  className="text-[#1d3557] hover:underline"
+                  className="text-brand hover:underline"
                 >
                   {r.downloadLink.post.title}
                 </Link>

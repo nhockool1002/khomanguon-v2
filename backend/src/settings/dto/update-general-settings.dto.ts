@@ -7,6 +7,7 @@ import {
   IsInt,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
@@ -16,9 +17,8 @@ import {
 import type {
   HeaderBackgroundAttachment,
   HeaderBackgroundSize,
-  ThemeId,
 } from '../site-settings.types';
-import { THEME_IDS } from '../site-settings.types';
+import { THEME_ID_PATTERN } from '../site-settings.types';
 
 export class RateLimitRuleDto {
   @IsInt()
@@ -80,8 +80,8 @@ export class UpdateGeneralSettingsDto {
   @IsOptional()
   @IsArray()
   @ArrayNotEmpty()
-  @IsIn(THEME_IDS, { each: true })
-  enabledThemes?: ThemeId[];
+  @Matches(THEME_ID_PATTERN, { each: true })
+  enabledThemes?: string[];
 
   @IsOptional()
   @IsInt()

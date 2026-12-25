@@ -143,7 +143,7 @@ export function MediaCleanupModal({
             type="button"
             onClick={runScan}
             disabled={scanning || deleting}
-            className="rounded-md bg-[#1d3557] px-4 py-1.5 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-40"
+            className="rounded-md bg-brand px-4 py-1.5 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-40"
           >
             {scanning ? "Đang quét..." : scan ? "Quét lại" : "Quét"}
           </button>

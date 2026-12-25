@@ -59,7 +59,7 @@ export function LoginForm() {
         onChange={(e) => setPassword(e.target.value)}
       />
       <div className="flex items-center justify-between text-sm">
-        <Link href="/quen-mat-khau" className="text-[#1d3557] hover:underline">
+        <Link href="/quen-mat-khau" className="text-brand hover:underline">
           Quên mật khẩu?
         </Link>
       </div>
@@ -69,7 +69,7 @@ export function LoginForm() {
       </SubmitButton>
       <p className="text-center text-sm text-zinc-500">
         Chưa có tài khoản?{" "}
-        <Link href="/dang-ky" className="text-[#1d3557] hover:underline">
+        <Link href="/dang-ky" className="text-brand hover:underline">
           Đăng ký
         </Link>
       </p>

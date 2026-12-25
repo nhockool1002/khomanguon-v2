@@ -28,11 +28,11 @@ export function PostCard({ post }: { post: PostSummary }) {
       <Tooltip
         as="h3"
         content={post.title}
-        className="line-clamp-2 text-sm font-semibold text-[#1d3557]"
+        className="line-clamp-2 text-sm font-semibold text-brand"
       >
         {post.title}
       </Tooltip>
-      <p className="flex flex-wrap items-center gap-1 font-mono text-xs text-[#5c6370]">
+      <p className="flex flex-wrap items-center gap-1 font-mono text-xs text-brand-muted">
         <StyledUserName styleRoleSlug={post.author.styleRoleSlug}>
           {post.author.displayName}
         </StyledUserName>

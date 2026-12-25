@@ -8,7 +8,7 @@ import type { CloudFile } from "@/lib/types";
 const NEW_FOLDER = "//new";
 
 const fieldClass =
-  "max-w-sm rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]";
+  "max-w-sm rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 
 // Mọi thư mục (kể cả thư mục cha) suy ra từ danh sách key trên bucket.
 function foldersOf(files: CloudFile[]): string[] {

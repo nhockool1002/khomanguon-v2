@@ -8,7 +8,7 @@ import { ErrorBanner, SuccessBanner } from "@/components/ui";
 const MESSAGE_MAX_LENGTH = 2000;
 
 const inputClass =
-  "rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]";
+  "rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand";
 
 // Modal gửi góp ý từ bất kỳ đâu trên site — hoạt động cả khi chưa đăng nhập (POST /feedback dùng
 // OptionalJwtAuthGuard ở backend). Đã đăng nhập thì email lấy từ tài khoản (hiển thị chỉ đọc), khách
@@ -113,7 +113,7 @@ export function FeedbackModal({ open, onClose }: { open: boolean; onClose: () =>
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a]"
+              className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover"
             >
               Đóng
             </button>
@@ -184,7 +184,7 @@ export function FeedbackModal({ open, onClose }: { open: boolean; onClose: () =>
               <button
                 type="submit"
                 disabled={submitting || !message.trim() || (!user && !email.trim())}
-                className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+                className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
               >
                 {submitting ? "Đang gửi..." : "Gửi góp ý"}
               </button>

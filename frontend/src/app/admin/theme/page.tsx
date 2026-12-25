@@ -90,7 +90,7 @@ export default function ThemeSettingsPage() {
           type="button"
           onClick={save}
           disabled={saving || !enabled || enabled.length === 0}
-          className="rounded-md bg-[#1d3557] px-4 py-2 text-sm font-medium text-white hover:bg-[#16294a] disabled:opacity-50"
+          className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover disabled:opacity-50"
         >
           {saving ? "Đang lưu..." : "Lưu"}
         </button>

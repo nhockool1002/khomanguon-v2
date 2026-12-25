@@ -97,7 +97,7 @@ function UserPreviewCard({ profile }: { profile: PublicProfile }) {
   return (
     <div className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-lg border border-zinc-200 bg-white p-3 text-left shadow-lg">
       <div className="flex items-center gap-2.5">
-        <span className="flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2b3f5c] text-sm uppercase text-white">
+        <span className="flex h-10 w-10 flex-none items-center justify-center overflow-hidden rounded-full bg-brand-alt text-sm uppercase text-white">
           {profile.avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={profile.avatarUrl} alt={profile.displayName} className="h-full w-full object-cover" />

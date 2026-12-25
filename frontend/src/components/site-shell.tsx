@@ -10,7 +10,7 @@ import { Footer } from "./footer";
 import { NewsletterSignup } from "./newsletter-signup";
 import { PostPopup } from "./post-popup";
 import { OnlineUsers } from "./online-users";
-import { Snowfall } from "./snowfall";
+import { ThemeEffects } from "./theme-effects";
 
 const MAINTENANCE_PATH = "/bao-tri";
 
@@ -65,7 +65,7 @@ export function SiteShell({
   if (maintenance.enabled && !isExempt && (loading || !canBypass)) {
     // Đang đợi useAuth() xác nhận quyền, hoặc đang đợi router.replace() ở trên hoàn tất — không
     // render Navbar/nội dung thật (dù chỉ trong chốc lát) để tránh lộ nội dung rồi mới bị đẩy đi.
-    return <div className="min-h-screen bg-[#16181d]" />;
+    return <div className="min-h-screen bg-brand-dark" />;
   }
 
   return (
@@ -82,7 +82,7 @@ export function SiteShell({
       <NewsletterSignup />
       <Footer text={footerText} />
       <PostPopup />
-      {!pathname.startsWith("/admin") && <Snowfall />}
+      {!pathname.startsWith("/admin") && <ThemeEffects />}
     </>
   );
 }

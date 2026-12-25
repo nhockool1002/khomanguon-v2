@@ -87,7 +87,7 @@ export function SubscriptionStatusView({ userId }: { userId: string }) {
     <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-sm font-semibold text-zinc-800">
-          <Crown size={15} className="text-[#ffcf3f]" aria-hidden />
+          <Crown size={15} className="text-brand-accent-2" aria-hidden />
           Subscription — {status.plan.name}
         </p>
         {canRevoke && (
@@ -104,10 +104,10 @@ export function SubscriptionStatusView({ userId }: { userId: string }) {
 
       <ErrorBanner message={error} />
 
-      <div className="rounded-md border border-[#1d3557]/20 bg-[#1d3557]/5 p-3 text-sm text-zinc-700">
+      <div className="rounded-md border border-brand/20 bg-brand/5 p-3 text-sm text-zinc-700">
         {countdown ? (
           <p>
-            Còn lại: <span className="font-mono font-semibold text-[#1d3557]">{countdown}</span>
+            Còn lại: <span className="font-mono font-semibold text-brand">{countdown}</span>
           </p>
         ) : (
           <p className="font-semibold text-zinc-500">Đã hết hạn</p>

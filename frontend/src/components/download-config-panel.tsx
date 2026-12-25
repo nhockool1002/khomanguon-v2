@@ -60,7 +60,7 @@ export function DownloadConfigPanel({ postId }: { postId?: string }) {
           <button
             type="button"
             onClick={() => setEditingId("new")}
-            className="text-xs font-medium text-[#1d3557] hover:underline"
+            className="text-xs font-medium text-brand hover:underline"
           >
             + Thêm link tải
           </button>
@@ -106,7 +106,7 @@ export function DownloadConfigPanel({ postId }: { postId?: string }) {
                     <p className="truncate text-sm font-medium text-zinc-800">{link.label}</p>
                     {links.length > 1 && (
                       <span
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${link.isMain ? "bg-[#1d3557] text-white" : "bg-zinc-100 text-zinc-500"}`}
+                        className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${link.isMain ? "bg-brand text-white" : "bg-zinc-100 text-zinc-500"}`}
                       >
                         {link.isMain ? "Main" : "Tuỳ chọn"}
                       </span>
@@ -119,7 +119,7 @@ export function DownloadConfigPanel({ postId }: { postId?: string }) {
                     <button
                       type="button"
                       onClick={() => setEditingId(link.id)}
-                      className="rounded px-2 py-0.5 text-xs font-medium text-[#1d3557] hover:bg-zinc-100"
+                      className="rounded px-2 py-0.5 text-xs font-medium text-brand hover:bg-zinc-100"
                     >
                       Sửa
                     </button>
@@ -254,13 +254,13 @@ function DownloadLinkForm({
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-[#1d3557]/30 bg-[#1d3557]/5 p-3">
+    <div className="flex flex-col gap-3 rounded-md border border-brand/30 bg-brand/5 p-3">
       <label className="flex flex-col gap-1 text-sm text-zinc-700">
         Tên hiển thị (để trống dùng Key File)
         <input
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
       </label>
 
@@ -269,7 +269,7 @@ function DownloadLinkForm({
         <select
           value={storageProviderId}
           onChange={(e) => setStorageProviderId(e.target.value)}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         >
           <option value="">— Chọn provider —</option>
           {providers.map((p) => (
@@ -286,7 +286,7 @@ function DownloadLinkForm({
           value={objectKey}
           onChange={(e) => setObjectKey(e.target.value)}
           placeholder="source-code/example.zip"
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
         <span className="text-xs text-zinc-400">Nhập object key/path tương ứng provider đã chọn.</span>
       </label>
@@ -300,7 +300,7 @@ function DownloadLinkForm({
             value={sizeBytes ?? ""}
             onChange={(e) => setSizeBytes(e.target.value === "" ? null : Math.max(0, Number(e.target.value) || 0))}
             placeholder="Chưa có — bấm Dò dung lượng hoặc nhập tay"
-            className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+            className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
           />
           <button
             type="button"
@@ -323,7 +323,7 @@ function DownloadLinkForm({
           min={0}
           value={priceP}
           onChange={(e) => setPriceP(Math.max(0, Number(e.target.value) || 0))}
-          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          className="rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
         />
       </label>
 
@@ -353,7 +353,7 @@ function DownloadLinkForm({
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="rounded-md border border-[#1d3557] px-3 py-1.5 text-sm font-medium text-[#1d3557] hover:bg-[#1d3557]/5 disabled:opacity-50"
+          className="rounded-md border border-brand px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand/5 disabled:opacity-50"
         >
           {saving ? "Đang lưu..." : "Lưu link tải"}
         </button>
@@ -419,7 +419,7 @@ function StandbyLinkBox({ link }: { link: DownloadLinkPublic }) {
         onClick={handleGenerate}
         disabled={generating}
         title="Admin: tạo link tải không trừ $P, không ghi lịch sử, dùng gửi member khi link gốc bị lỗi"
-        className="w-fit text-[11px] font-medium text-zinc-400 hover:text-[#1d3557] hover:underline disabled:opacity-50"
+        className="w-fit text-[11px] font-medium text-zinc-400 hover:text-brand hover:underline disabled:opacity-50"
       >
         {generating ? "Đang tạo link..." : "🔑 Tạo link dự phòng (hạn 12h)"}
       </button>
