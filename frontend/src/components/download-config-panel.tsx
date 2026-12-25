@@ -168,7 +168,7 @@ function DownloadLinkForm({
     selectedProviderId || providers.find((p) => p.isDefault)?.id || providers[0]?.id || "";
   const [objectKey, setObjectKey] = useState(link?.objectKey ?? "");
   const [priceP, setPriceP] = useState(link?.priceP ?? 0);
-  const [label, setLabel] = useState(link?.label ?? "");
+  const [label, setLabel] = useState(link && link.label !== link.objectKey ? link.label : "");
   const [sizeBytes, setSizeBytes] = useState<number | null>(link?.sizeBytes ?? null);
   const [saving, setSaving] = useState(false);
   const [detecting, setDetecting] = useState(false);

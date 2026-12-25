@@ -7,7 +7,7 @@ import { apiFetch, ApiError } from "@/lib/api";
 import { useAuth } from "@/context/auth-context";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { DownloadLinkPublic } from "@/lib/types";
-import { formatFileSize } from "@/lib/format";
+import { downloadDisplayName, formatFileSize } from "@/lib/format";
 import { StyledUserName } from "@/components/styled-user-name";
 
 // Khối "TẢI VỀ SIÊU TỐC" dưới nội dung bài viết — giữ đúng nội dung/bố cục bản v1 (Cloud Storage +
@@ -147,7 +147,7 @@ function DownloadLinkRow({ link }: { link: DownloadLinkPublic }) {
     }
   }
 
-  const fileName = link.objectKey.split("/").pop() || link.label;
+  const fileName = downloadDisplayName(link);
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">

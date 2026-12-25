@@ -14,6 +14,7 @@ import { AuditLogService } from '../audit-log/audit-log.service';
 import { EXCLUDE_ADMIN_USER_WHERE } from '../common/exclude-admin-user.filter';
 import { resolveStyleRoleSlug } from '../roles/style-role.util';
 import { SubscriptionService } from '../subscriptions/subscription.service';
+import { downloadDisplayName } from './display-name.util';
 import { CreateDownloadLinkDto } from './dto/create-download-link.dto';
 import { UpdateDownloadLinkDto } from './dto/update-download-link.dto';
 
@@ -244,7 +245,7 @@ export class DownloadLinksService {
       where: { id: link.postId },
       select: { title: true },
     });
-    const fileName = link.objectKey.split('/').pop() || link.label;
+    const fileName = downloadDisplayName(link);
     // Ghi rõ tên bài viết + file vào note của WalletTransaction — trang Quản lý giao dịch ($P) chỉ
     // có referenceType/referenceId (id thô, không đọc được) nên trước đây không biết ngay giao dịch
     // ứng với file/game nào nếu không tra riêng.
