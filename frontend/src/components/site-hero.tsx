@@ -18,7 +18,7 @@ export function SiteHero({ settings }: { settings: GeneralSettings }) {
 
   return (
     <section
-      className="flex flex-col justify-center rounded-lg px-8 py-10 text-white"
+      className="site-hero flex flex-col justify-center rounded-lg px-8 py-10 text-white"
       style={{ ...heroStyle, minHeight: settings.headerMinHeight }}
     >
       <p

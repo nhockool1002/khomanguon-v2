@@ -7,6 +7,7 @@ import { Bookmark, LogOut, Menu, MessageSquareText, Wallet as WalletIcon, X } fr
 import { useAuth } from "@/context/auth-context";
 import type { MenuItem } from "@/lib/types";
 import { LogoMark } from "./logo-mark";
+import { ThemeSwitcher } from "./theme-switcher";
 import { NotificationBell } from "./notification-bell";
 import { FeedbackModal } from "./feedback-modal";
 import { MOTO_GAME_LABEL, MotoGameModal } from "./moto-game-modal";
@@ -59,14 +60,16 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
 
   return (
     <>
-      <header className="bg-[#16181d] text-white">
+      <header className="site-header bg-[#16181d] text-white">
         <div className="flex items-center justify-between px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
+          <Link href="/" className="site-brand flex items-center gap-2" onClick={() => setMobileMenuOpen(false)}>
             <LogoMark size={30} />
             <span className="font-mono text-sm font-semibold tracking-tight">
               khomanguon
             </span>
           </Link>
+
+          <ThemeSwitcher className="ml-auto mr-2 sm:mr-3" />
 
           <nav className="hidden items-center gap-3 sm:flex">
             <button

@@ -9,6 +9,7 @@ import { Navbar } from "./navbar";
 import { Footer } from "./footer";
 import { NewsletterSignup } from "./newsletter-signup";
 import { PostPopup } from "./post-popup";
+import { Snowfall } from "./snowfall";
 
 const MAINTENANCE_PATH = "/bao-tri";
 
@@ -77,6 +78,7 @@ export function SiteShell({
       <NewsletterSignup />
       <Footer text={footerText} />
       <PostPopup />
+      {!pathname.startsWith("/admin") && <Snowfall />}
     </>
   );
 }
