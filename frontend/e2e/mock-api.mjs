@@ -40,7 +40,7 @@ createServer((req, res) => {
     return json({ total: 3, memberCount: 1, guests: 2, members: [author], countedAsMember: false });
   }
   if (pathname === "/posts") return json(list);
-  if (pathname.startsWith("/posts/slug/")) return json(items[0]);
+  if (/^\/posts\/bai-\d+$/.test(pathname)) return json(items[0]);
   if (pathname === "/auth/refresh") return json({ accessToken: null });
   if (pathname === "/widgets") {
     return json(

@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
+import { restoreTheme } from "@/lib/theme";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { MaintenanceModeSettings, MenuItem } from "@/lib/types";
 import { Navbar } from "./navbar";
@@ -53,6 +54,8 @@ export function SiteShell({
   // Chưa biết user là ai (đang refresh token lúc mount) — chưa vội kết luận là khách thường, tránh
   // redirect nhầm 1 user có quyền bypass ngay trước khi useAuth() kịp xác nhận quyền của họ.
   const shouldRedirect = maintenance.enabled && !isExempt && !loading && !canBypass;
+
+  useEffect(restoreTheme, [pathname]);
 
   useEffect(() => {
     if (shouldRedirect) router.replace(MAINTENANCE_PATH);

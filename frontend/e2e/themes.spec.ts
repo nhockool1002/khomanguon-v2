@@ -132,6 +132,14 @@ for (const id of Object.keys(COLORS)) {
   });
 }
 
+test("trang 404 vẫn giữ theme đã chọn", async ({ page }) => {
+  await open(page);
+  await pickTheme(page, "tet");
+  await page.goto("/bai-viet/khong-ton-tai");
+  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "tet");
+});
+
 test("trang chủ có khối đang online", async ({ page }) => {
   await page.goto("/?page=1");
   await expect(page.getByLabel("Đang online")).toContainText("3 người đang online");

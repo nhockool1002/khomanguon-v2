@@ -45,6 +45,21 @@ export function setTheme(theme: ThemeId) {
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
+// Trang 404 (notFound) được React dựng lại cả <html> ở phía trình duyệt, ghi đè data-theme mà
+// script trong <head> đã đặt — áp lại lựa chọn đã lưu sau khi mount.
+export function restoreTheme() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (!stored) return;
+    const theme = toThemeId(stored);
+    if (document.documentElement.dataset.theme === theme) return;
+    document.documentElement.dataset.theme = theme;
+    window.dispatchEvent(new Event(CHANGE_EVENT));
+  } catch {
+    // Trình duyệt chặn localStorage — giữ theme mặc định.
+  }
+}
+
 export function subscribeTheme(onChange: () => void) {
   // Đổi theme ở tab khác thì tab này đổi theo.
   function onStorage(e: StorageEvent) {
