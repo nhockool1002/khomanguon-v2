@@ -67,7 +67,6 @@ for (const [id, color] of Object.entries(COLORS)) {
     const button = page.locator("aside button.bg-brand").first();
     const rgb = color.match(/\w\w/g)!.map((h) => parseInt(h, 16)).join(", ");
     await expect(button).toHaveCSS("background-color", `rgb(${rgb})`);
-    await expect(page.locator(".view-badge").first()).toBeAttached();
     await info.attach(id, { body: await page.screenshot(), contentType: "image/png" });
     await page.screenshot({ path: `e2e/screenshots/post-${id}.png`, fullPage: true });
   });
@@ -144,6 +143,7 @@ test("trang chủ có khối đang online", async ({ page }) => {
   await page.goto("/?page=1");
   await expect(page.getByLabel("Đang online")).toContainText("3 người đang online");
   await expect(page.getByLabel("Đang online")).toContainText("Kang, 2 khách");
+  await expect(page.locator(".post-card .view-badge").first()).toContainText("789");
 });
 
 test("điện thoại: không tràn ngang ở cả ba theme", async ({ page }) => {
@@ -153,7 +153,17 @@ test("điện thoại: không tràn ngang ở cả ba theme", async ({ page }) =
     await page.evaluate((t) => localStorage.setItem("kmn-theme", t), id);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", id);
-    expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(375);
+    // Nội dung không được tràn khỏi màn hình (trang trí bị cắt ở mép thì không tính).
+    const overflowing = await page.evaluate(() =>
+      [...document.querySelectorAll("header *, main *, footer *")]
+        .filter((el) => !el.closest(".theme-decor, .theme-effect, .overflow-x-auto, .post-cover, .theme-widget"))
+        .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1)
+        .map((el) => `${el.tagName}.${el.getAttribute("class")}`),
+    );
+    expect(overflowing, `theme ${id}`).toEqual([]);
+    // Và người dùng không kéo ngang được trang.
+    await page.mouse.wheel(300, 0);
+    expect(await page.evaluate(() => window.scrollX)).toBe(0);
     await page.screenshot({ path: `e2e/screenshots/mobile-${id}.png` });
   }
 });
