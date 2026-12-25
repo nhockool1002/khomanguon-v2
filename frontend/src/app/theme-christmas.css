@@ -1,0 +1,130 @@
+/*
+ * Theme Giáng Sinh — chỉ áp dụng khi <html data-theme="christmas">. File này không nằm trong
+ * @layer nên thắng các utility class của Tailwind mà không cần !important. Màu thương hiệu đang
+ * viết thẳng trong class (vd bg-[#1d3557]) nên ghi đè theo đúng tên class.
+ * Bảng màu: xanh thông #165b33, đỏ #b3122f, vàng kim #e7b949, nền tuyết #f4f8fb.
+ */
+[data-theme="christmas"] {
+  --background: #f4f8fb;
+}
+
+/* ── Màu chính: navy -> xanh thông ───────────────────────────────── */
+[data-theme="christmas"] .bg-\[\#1d3557\] {
+  background-color: #165b33;
+}
+[data-theme="christmas"] .hover\:bg-\[\#16294a\]:hover {
+  background-color: #0f4526;
+}
+[data-theme="christmas"] .bg-\[\#1d3557\]\/5 {
+  background-color: rgba(22, 91, 51, 0.05);
+}
+[data-theme="christmas"] .bg-\[\#1d3557\]\/10 {
+  background-color: rgba(22, 91, 51, 0.1);
+}
+[data-theme="christmas"] :is(.text-\[\#1d3557\], .hover\:text-\[\#1d3557\]:hover) {
+  color: #165b33;
+}
+[data-theme="christmas"] :is(.border-\[\#1d3557\], .hover\:border-\[\#1d3557\]:hover, .focus\:border-\[\#1d3557\]:focus) {
+  border-color: #165b33;
+}
+[data-theme="christmas"] .focus\:ring-\[\#1d3557\]:focus {
+  --tw-ring-color: #165b33;
+}
+[data-theme="christmas"] .bg-\[\#2b3f5c\] {
+  background-color: #b3122f;
+}
+
+/* ── Gradient hồng-vàng -> đỏ-vàng kim ───────────────────────────── */
+[data-theme="christmas"] .from-\[\#ff5da2\] {
+  --tw-gradient-from: #c8102e;
+}
+[data-theme="christmas"] .to-\[\#ffcf3f\] {
+  --tw-gradient-to: #d99a2b;
+}
+/* Nút chữ đậm trên nền gradient (Nạp $P...) cần nền sáng để đủ tương phản. */
+[data-theme="christmas"] .from-\[\#ff5da2\].text-\[\#1d3557\] {
+  --tw-gradient-from: #ffe7a8;
+  --tw-gradient-to: #e7b949;
+  color: #4a1208;
+}
+
+/* ── Header + dây đèn ────────────────────────────────────────────── */
+[data-theme="christmas"] .site-header {
+  position: relative;
+  background: linear-gradient(120deg, #5c0b17 0%, #0f3324 45%, #0b2a1e 100%);
+  border-bottom: 2px solid #e7b949;
+  padding-bottom: 6px;
+}
+[data-theme="christmas"] .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 14px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12px 8px, #ff4d5e 3px, transparent 4px),
+    radial-gradient(circle at 36px 10px, #ffd257 3px, transparent 4px),
+    radial-gradient(circle at 60px 8px, #4ade80 3px, transparent 4px),
+    radial-gradient(circle at 84px 10px, #60a5fa 3px, transparent 4px);
+  background-size: 96px 14px;
+  animation: christmas-twinkle 2.4s ease-in-out infinite alternate;
+  z-index: 20;
+}
+@keyframes christmas-twinkle {
+  from {
+    opacity: 1;
+    filter: drop-shadow(0 0 3px rgba(255, 210, 87, 0.8));
+  }
+  to {
+    opacity: 0.65;
+    filter: none;
+  }
+}
+
+/* ── Banner, footer ──────────────────────────────────────────────── */
+[data-theme="christmas"] .site-hero {
+  box-shadow:
+    0 0 0 2px #e7b949,
+    0 10px 30px rgba(92, 11, 23, 0.18);
+}
+[data-theme="christmas"] .site-footer {
+  background: #0b2a1e;
+  border-color: #e7b949;
+  color: #e8dfc8;
+}
+
+/* ── Nội dung bài viết ───────────────────────────────────────────── */
+[data-theme="christmas"] .prose :is(h1, h2, h3) {
+  color: #165b33;
+}
+[data-theme="christmas"] .prose h2::before {
+  background: linear-gradient(180deg, #c8102e, #e7b949);
+}
+[data-theme="christmas"] .prose blockquote {
+  box-shadow: inset 3px 0 0 0 #c8102e;
+}
+[data-theme="christmas"] .prose blockquote::before {
+  background-image: linear-gradient(90deg, #c8102e, #e7b949);
+}
+
+/* ── Khung tải, chấm "bài viết mới", thanh loading ───────────────── */
+[data-theme="christmas"] .download-box-border {
+  background: conic-gradient(from var(--download-box-angle), #c8102e, #e7b949, #1f8a4c, #e7b949, #c8102e);
+}
+[data-theme="christmas"] .download-box-cta {
+  background-image: linear-gradient(90deg, #b3122f, #7d1d2b, #165b33, #1f8a4c, #165b33, #7d1d2b, #b3122f);
+}
+[data-theme="christmas"] .recent-post-dot {
+  background: conic-gradient(from var(--recent-post-dot-angle), #c8102e, #e7b949, #1f8a4c, #c8102e);
+}
+[data-theme="christmas"] .global-loading-bar-inner {
+  background-image: linear-gradient(90deg, transparent, #c8102e, #e7b949, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="christmas"] .site-header::after {
+    animation: none;
+  }
+}

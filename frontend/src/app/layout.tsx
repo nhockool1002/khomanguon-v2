@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Script from "next/script";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./theme-christmas.css";
 import { AuthProvider } from "@/context/auth-context";
 import { RoleBadgesProvider } from "@/context/role-badges-context";
 import { GlobalLoadingBar } from "@/components/global-loading-bar";
@@ -10,6 +11,7 @@ import { AdsScripts } from "@/components/ads-scripts";
 import { SiteShell } from "@/components/site-shell";
 import { fetchGeneralSettings, fetchMenus, fetchRoleBadges } from "@/lib/public-api";
 import { ROLE_FONT_VARS } from "@/lib/fonts";
+import { DEFAULT_THEME, THEME_INIT_SCRIPT } from "@/lib/theme";
 
 // Font lưu sẵn trong src/fonts (không tải từ Google lúc build — xem ghi chú ở lib/fonts.ts).
 const geistSans = localFont({
@@ -61,6 +63,9 @@ export default async function RootLayout({
   return (
     <html
       lang="vi"
+      data-theme={DEFAULT_THEME}
+      // Script bên dưới đổi data-theme theo lựa chọn đã lưu trước khi React hydrate.
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${ROLE_FONT_VARS} h-full overflow-x-hidden antialiased`}
     >
       {/* Chặn cả trang bị cuộn ngang trên mobile nếu có phần tử nào lỡ tràn viewport (vd Tooltip
@@ -70,6 +75,9 @@ export default async function RootLayout({
           tự thành auto) nhưng body không bao giờ tự cuộn (viewport cuộn), khiến mọi position:sticky
           bên trong không bao giờ dính — lỗi thật đã gặp với toolbar trình soạn bài viết
           (rich-text-editor.tsx). clip cắt phần tràn y hệt nhưng không tạo scroll container. */}
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col overflow-x-clip">
         <GlobalLoadingBar />
         <VisitTracker />
