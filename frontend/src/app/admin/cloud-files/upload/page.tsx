@@ -20,6 +20,7 @@ import { formatFileSize } from "@/lib/format";
 import type { CloudUploadRecord, CloudUploadStatus } from "@/lib/types";
 import { ErrorBanner } from "@/components/ui";
 import { ForbiddenPage } from "@/components/forbidden-page";
+import { UploadFolderPicker } from "@/components/upload-folder-picker";
 import {
   MULTIPART_THRESHOLD_BYTES,
   useUploadQueue,
@@ -141,7 +142,11 @@ export default function UploadCloudFilePage() {
               {providers.map((p) => (
                 <button
                   key={p.id}
-                  onClick={() => setProviderId(p.id)}
+                  onClick={() => {
+                    // Thư mục của provider này chưa chắc có ở provider kia.
+                    if (p.id !== providerId) setFolder("");
+                    setProviderId(p.id);
+                  }}
                   className={`border-b-2 px-3 py-2 ${
                     providerId === p.id
                       ? "border-[#1d3557] font-semibold text-[#1d3557]"
@@ -153,15 +158,13 @@ export default function UploadCloudFilePage() {
               ))}
             </div>
 
-            <label className="flex flex-col gap-1.5 text-sm text-zinc-700">
-              Thư mục con (tuỳ chọn)
-              <input
-                value={folder}
-                onChange={(e) => setFolder(e.target.value)}
-                placeholder="vd: game-pc/2026 — để trống sẽ tự lưu theo ngày"
-                className="max-w-sm rounded-md border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
-              />
-            </label>
+            <UploadFolderPicker
+              key={providerId}
+              providerId={providerId}
+              refreshKey={historyVersion}
+              value={folder}
+              onChange={setFolder}
+            />
 
             <div
               onDragOver={(e) => {

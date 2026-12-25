@@ -128,7 +128,7 @@ export class CloudFilesService {
     filename: string,
     folder?: string,
   ): Promise<{ url: string; key: string }> {
-    const key = this.buildUploadKey(filename, folder);
+    const key = await this.buildUploadKey(providerId, filename, folder);
     const url = await this.r2Client.getPresignedUploadUrl(providerId, key);
     return { url, key };
   }
@@ -141,7 +141,7 @@ export class CloudFilesService {
     folder?: string,
     contentType?: string,
   ): Promise<{ key: string; uploadId: string }> {
-    const key = this.buildUploadKey(filename, folder);
+    const key = await this.buildUploadKey(providerId, filename, folder);
     const uploadId = await this.r2Client.createMultipartUpload(
       providerId,
       key,
@@ -211,10 +211,19 @@ export class CloudFilesService {
   // ký tự không an toàn), KHÔNG tự chèn timestamp+random — đổi theo yêu cầu thực tế 2026-08-06: 2 lần
   // upload trùng tên sẽ ghi đè nhau (PUT lên S3/R2 vốn overwrite-by-key), đây là đánh đổi có chủ đích
   // để giữ tên file sạch, người dùng tự chịu trách nhiệm đặt tên/thư mục không trùng nếu cần giữ cả 2.
-  private buildUploadKey(filename: string, folder?: string): string {
+  private async buildUploadKey(
+    providerId: string,
+    filename: string,
+    folder?: string,
+  ): Promise<string> {
     const safeName = this.sanitizeSegment(filename) || 'file';
 
     if (folder?.trim()) {
+      // Chọn thư mục ĐÃ CÓ trên bucket thì giữ nguyên tên (kể cả dấu, khoảng trắng — thư mục tạo
+      // ngoài CMS), nếu sanitize sẽ thành 1 thư mục khác. Chỉ tên thư mục mới mới bị sanitize.
+      if (await this.r2Client.folderExists(providerId, folder)) {
+        return `${folder}/${safeName}`;
+      }
       const safeFolder = folder
         .split('/')
         .map((seg) => this.sanitizeSegment(seg))
