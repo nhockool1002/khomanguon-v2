@@ -71,8 +71,8 @@ export function ProfilePage({
   }, [loading, user, isOwnProfile, profileId]);
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
-      <div className="flex gap-1 overflow-x-auto border-b border-zinc-200 font-mono text-sm">
+    <main data-tab={effectiveTab} className="xmas-profile mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
+      <div className="xmas-tabs flex gap-1 overflow-x-auto border-b border-zinc-200 font-mono text-sm">
         <TabButton active={tab === "ho-so"} onClick={() => setTab("ho-so")}>
           Hồ sơ
         </TabButton>
@@ -122,6 +122,7 @@ function TabButton({
   return (
     <button
       onClick={onClick}
+      data-active={active}
       className={`border-b-2 px-3 py-2 ${
         active
           ? "border-[#1d3557] font-semibold text-[#1d3557]"
@@ -151,18 +152,23 @@ function ProfileTab({
 }) {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-4 rounded-lg border border-zinc-200 bg-white p-5">
-        <span className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2b3f5c] text-2xl uppercase text-white">
-          {profile.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={profile.avatarUrl}
-              alt={profile.displayName}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            profile.displayName.charAt(0)
-          )}
+      <div className="xmas-profile-hero flex items-center gap-4 rounded-lg border border-zinc-200 bg-white p-5">
+        <span className="xmas-hat flex-none">
+          <span className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-full bg-[#2b3f5c] text-2xl uppercase text-white">
+            {profile.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.avatarUrl}
+                alt={profile.displayName}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              profile.displayName.charAt(0)
+            )}
+          </span>
+        </span>
+        <span className="xmas-decor" aria-hidden>
+          <span className="xmas-santa" />
         </span>
         <div className="flex flex-col gap-1">
           <StyledUserName

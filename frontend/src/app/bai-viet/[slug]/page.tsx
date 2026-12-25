@@ -103,7 +103,7 @@ export default async function PostDetailPage({ params }: Props) {
           </div>
 
           <div className="flex items-center gap-2 font-mono text-xs text-[#5c6370]">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] text-[10px] uppercase text-white">
+            <span className="xmas-hat flex h-6 w-6 items-center justify-center rounded-full bg-[#2b3f5c] text-[10px] uppercase text-white">
               {post.author.displayName.charAt(0)}
             </span>
             <StyledUserName styleRoleSlug={post.author.styleRoleSlug} userId={post.author.id}>
@@ -121,7 +121,7 @@ export default async function PostDetailPage({ params }: Props) {
                 <Link
                   key={tag.id}
                   href={`/the/${tag.slug}`}
-                  className="rounded-full border border-zinc-200 px-2.5 py-1 font-mono text-xs text-zinc-600 hover:border-[#1d3557] hover:text-[#1d3557]"
+                  className="xmas-chip rounded-full border border-zinc-200 px-2.5 py-1 font-mono text-xs text-zinc-600 hover:border-[#1d3557] hover:text-[#1d3557]"
                 >
                   #{tag.name}
                 </Link>
@@ -130,14 +130,21 @@ export default async function PostDetailPage({ params }: Props) {
           )}
 
           {post.thumbnailUrl && (
-            <span className="img-shine block w-full rounded-lg">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={post.thumbnailUrl}
-                alt={post.title}
-                className="max-h-96 w-full rounded-lg object-cover"
-              />
-            </span>
+            <div className="post-cover">
+              <span className="img-shine block w-full rounded-lg">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={post.thumbnailUrl}
+                  alt={post.title}
+                  className="max-h-96 w-full rounded-lg object-cover"
+                />
+              </span>
+              <span className="xmas-decor" aria-hidden>
+                <span className="xmas-bell" />
+                <span className="xmas-bell" />
+                <span className="xmas-santa" />
+              </span>
+            </div>
           )}
 
           {/* Nội dung soạn từ Tiptap (Phase 2.1) — HTML thật do admin/mod đã qua permission gate, không phải input công khai. */}

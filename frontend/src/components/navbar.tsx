@@ -253,6 +253,14 @@ export function Navbar({ menus = [] }: { menus?: MenuItem[] }) {
             ))}
           </div>
         )}
+        {/* Chuông lắc + ông già Noel treo dưới dây đèn — chỉ hiện ở theme Giáng Sinh. */}
+        <div className="xmas-decor xmas-header-decor" aria-hidden>
+          <span className="xmas-bell" />
+          <span className="xmas-bell" />
+          <span className="xmas-santa" />
+          <span className="xmas-bell" />
+          <span className="xmas-bell" />
+        </div>
       </header>
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
       <MotoGameModal open={motoOpen && !isMobile} onClose={() => setMotoOpen(false)} />
