@@ -7,7 +7,7 @@ import { apiFetch, ApiError } from "@/lib/api";
 import { useAuth } from "@/context/auth-context";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { DownloadLinkPublic } from "@/lib/types";
-import { formatFileSize } from "@/lib/format";
+import { downloadDisplayName, formatFileSize } from "@/lib/format";
 import { StyledUserName } from "@/components/styled-user-name";
 
 // Khối "TẢI VỀ SIÊU TỐC" dưới nội dung bài viết — giữ đúng nội dung/bố cục bản v1 (Cloud Storage +
@@ -64,17 +64,28 @@ export function DownloadBox({ postId }: { postId: string }) {
     );
   }
 
+  const main = links.find((link) => link.isMain) ?? links[0];
+  const optional = links.filter((link) => link !== main);
+
   return (
     <DownloadBoxShell>
       <DownloadBoxIntro />
-      {links.map((link) => (
-        <DownloadLinkRow key={link.id} link={link} />
-      ))}
+      <DownloadLinkRow key={main.id} link={main} />
+      {optional.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-500">Tuỳ chọn tải về</p>
+          <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200 bg-white">
+            {optional.map((link) => (
+              <DownloadLinkRow key={link.id} link={link} compact />
+            ))}
+          </div>
+        </div>
+      )}
     </DownloadBoxShell>
   );
 }
 
-function DownloadLinkRow({ link }: { link: DownloadLinkPublic }) {
+function DownloadLinkRow({ link, compact = false }: { link: DownloadLinkPublic; compact?: boolean }) {
   const { user } = useAuth();
   const router = useRouter();
   const [unlocking, setUnlocking] = useState(false);
@@ -147,7 +158,122 @@ function DownloadLinkRow({ link }: { link: DownloadLinkPublic }) {
     }
   }
 
-  const fileName = link.objectKey.split("/").pop() || link.label;
+  const fileName = downloadDisplayName(link);
+  const needsVerify = Boolean(user && !user.emailVerified);
+
+  const downloaderNames = link.downloaders.map((d, i) => (
+    <span key={d.id}>
+      <StyledUserName styleRoleSlug={d.styleRoleSlug} userId={d.id}>
+        {d.displayName}
+      </StyledUserName>
+      {i < link.downloaders.length - 1 && ", "}
+    </span>
+  ));
+
+  const verifyNotice = (
+    <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-800">
+      Tài khoản của bạn chưa xác minh email nên chưa tải file được — xác minh email ở{" "}
+      <Link href="/tai-khoan" className="font-medium underline">
+        trang Tài khoản
+      </Link>{" "}
+      trước.
+    </p>
+  );
+
+  // Nút ẩn "Admin Get Presigned Link" — chỉ user có quyền download.bypass mới thấy (Admin mặc
+  // định, role khác phải được cấp riêng qua trang Phân quyền). Không trừ $P, không ghi lịch sử,
+  // cố tình để nhỏ/không nổi bật để tránh nhầm với nút tải công khai.
+  const adminBypass = user?.permissionKeys?.includes(PERMISSIONS.DOWNLOAD_BYPASS) && (
+    <button
+      type="button"
+      onClick={handleAdminBypass}
+      disabled={bypassing}
+      title="Admin: tạo link tải không trừ $P, không ghi lịch sử"
+      className="w-fit text-[11px] font-medium text-zinc-300 hover:text-zinc-500 hover:underline disabled:opacity-50"
+    >
+      {bypassing ? "Đang tạo link..." : "🔑 Admin Get Presigned Link"}
+    </button>
+  );
+
+  const report = user && (
+    <div className="flex flex-col gap-2">
+      {reportSent ? (
+        <p className="text-center text-xs text-emerald-600">
+          Đã gửi báo cáo, cảm ơn bạn! Admin sẽ xử lý sớm.
+        </p>
+      ) : reportOpen ? (
+        <form onSubmit={handleReport} className="flex flex-col gap-2">
+          <textarea
+            value={reportNote}
+            onChange={(e) => setReportNote(e.target.value)}
+            rows={2}
+            maxLength={500}
+            placeholder="Mô tả lỗi (tuỳ chọn) — vd: link die, tải chậm, sai file..."
+            className="rounded-md border border-zinc-300 px-3 py-2 text-xs outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
+          />
+          {reportError && <p className="text-xs text-red-600">{reportError}</p>}
+          <div className="flex items-center gap-2">
+            <button
+              type="submit"
+              disabled={reporting}
+              className="rounded-md bg-[#1d3557] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
+            >
+              {reporting ? "Đang gửi..." : "Gửi báo cáo"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setReportOpen(false)}
+              className="rounded-md px-3 py-1.5 text-xs font-medium text-zinc-500 hover:bg-zinc-100"
+            >
+              Huỷ
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setReportOpen(true)}
+          className="w-fit text-xs font-medium text-zinc-400 hover:text-zinc-600 hover:underline"
+        >
+          🔗 Báo lỗi link
+        </button>
+      )}
+    </div>
+  );
+
+  if (compact) {
+    return (
+      <div className="flex flex-col gap-1.5 px-3 py-2.5">
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-sm text-zinc-800" title={fileName}>
+              {fileName}
+            </p>
+            <p className="text-xs text-zinc-400">{formatFileSize(link.sizeBytes)}</p>
+          </div>
+          {!needsVerify && (
+            <button
+              type="button"
+              onClick={handleUnlock}
+              disabled={unlocking}
+              className="flex-none rounded-md border border-[#1d3557] px-3 py-1.5 text-xs font-semibold text-[#1d3557] hover:bg-[#1d3557]/5 disabled:opacity-50"
+            >
+              {unlocking ? "Đang xử lý..." : link.priceP > 0 ? `🔒 ${link.priceP} $P` : "⬇ Miễn phí"}
+            </button>
+          )}
+        </div>
+        {needsVerify && verifyNotice}
+        {error && <p className="text-xs text-red-600">{error}</p>}
+        {link.downloaders.length > 0 && <p className="text-xs text-zinc-500">Đã tải: {downloaderNames}</p>}
+        {user && (
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-1">
+            {adminBypass}
+            {report}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-4">
@@ -171,29 +297,14 @@ function DownloadLinkRow({ link }: { link: DownloadLinkPublic }) {
         {link.downloaders.length === 0 ? (
           <p className="mt-1 text-xs text-zinc-400">Chưa có member nào tải file này.</p>
         ) : (
-          <p className="mt-1 text-sm text-zinc-700">
-            {link.downloaders.map((d, i) => (
-              <span key={d.id}>
-                <StyledUserName styleRoleSlug={d.styleRoleSlug} userId={d.id}>
-                  {d.displayName}
-                </StyledUserName>
-                {i < link.downloaders.length - 1 && ", "}
-              </span>
-            ))}
-          </p>
+          <p className="mt-1 text-sm text-zinc-700">{downloaderNames}</p>
         )}
       </div>
 
       {error && <p className="text-xs text-red-600">{error}</p>}
 
-      {user && !user.emailVerified ? (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-center text-sm text-amber-800">
-          Tài khoản của bạn chưa xác minh email nên chưa tải file được — xác minh email ở{" "}
-          <Link href="/tai-khoan" className="font-medium underline">
-            trang Tài khoản
-          </Link>{" "}
-          trước.
-        </p>
+      {needsVerify ? (
+        verifyNotice
       ) : (
         <button
           type="button"
@@ -209,66 +320,9 @@ function DownloadLinkRow({ link }: { link: DownloadLinkPublic }) {
         </button>
       )}
 
-      {/* Nút ẩn "Admin Get Presigned Link" — chỉ user có quyền download.bypass mới thấy (Admin mặc
-          định, role khác phải được cấp riêng qua trang Phân quyền). Không trừ $P, không ghi lịch
-          sử, cố tình để nhỏ/không nổi bật để tránh nhầm với nút tải công khai bên trên. */}
-      {user?.permissionKeys?.includes(PERMISSIONS.DOWNLOAD_BYPASS) && (
-        <button
-          type="button"
-          onClick={handleAdminBypass}
-          disabled={bypassing}
-          title="Admin: tạo link tải không trừ $P, không ghi lịch sử"
-          className="w-fit text-[11px] font-medium text-zinc-300 hover:text-zinc-500 hover:underline disabled:opacity-50"
-        >
-          {bypassing ? "Đang tạo link..." : "🔑 Admin Get Presigned Link"}
-        </button>
-      )}
+      {adminBypass}
 
-      {user && (
-        <div className="flex flex-col gap-2">
-          {reportSent ? (
-            <p className="text-center text-xs text-emerald-600">
-              Đã gửi báo cáo, cảm ơn bạn! Admin sẽ xử lý sớm.
-            </p>
-          ) : reportOpen ? (
-            <form onSubmit={handleReport} className="flex flex-col gap-2">
-              <textarea
-                value={reportNote}
-                onChange={(e) => setReportNote(e.target.value)}
-                rows={2}
-                maxLength={500}
-                placeholder="Mô tả lỗi (tuỳ chọn) — vd: link die, tải chậm, sai file..."
-                className="rounded-md border border-zinc-300 px-3 py-2 text-xs outline-none focus:border-[#1d3557] focus:ring-1 focus:ring-[#1d3557]"
-              />
-              {reportError && <p className="text-xs text-red-600">{reportError}</p>}
-              <div className="flex items-center gap-2">
-                <button
-                  type="submit"
-                  disabled={reporting}
-                  className="rounded-md bg-[#1d3557] px-3 py-1.5 text-xs font-medium text-white disabled:opacity-50"
-                >
-                  {reporting ? "Đang gửi..." : "Gửi báo cáo"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReportOpen(false)}
-                  className="rounded-md px-3 py-1.5 text-xs font-medium text-zinc-500 hover:bg-zinc-100"
-                >
-                  Huỷ
-                </button>
-              </div>
-            </form>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setReportOpen(true)}
-              className="w-fit text-xs font-medium text-zinc-400 hover:text-zinc-600 hover:underline"
-            >
-              🔗 Báo lỗi link
-            </button>
-          )}
-        </div>
-      )}
+      {report}
     </div>
   );
 }

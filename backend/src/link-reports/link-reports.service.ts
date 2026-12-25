@@ -3,6 +3,7 @@ import { LinkReportStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { MailService } from '../mail/mail.service';
 import { CreateLinkReportDto } from './dto/create-link-report.dto';
+import { downloadDisplayName } from '../download-links/display-name.util';
 
 const listSelect = {
   id: true,
@@ -21,10 +22,6 @@ const listSelect = {
   reporter: { select: { id: true, displayName: true, email: true } },
   resolvedBy: { select: { id: true, displayName: true } },
 } satisfies Prisma.LinkReportSelect;
-
-function fileNameOf(link: { objectKey: string; label: string }): string {
-  return link.objectKey.split('/').pop() || link.label;
-}
 
 @Injectable()
 export class LinkReportsService {
@@ -64,7 +61,7 @@ export class LinkReportsService {
     void this.mailService.sendLinkReportAdminNotification({
       displayName: reporter?.displayName ?? '',
       postTitle: link.post.title,
-      fileName: fileNameOf(link),
+      fileName: downloadDisplayName(link),
       note: dto.note ?? '(không có ghi chú)',
     });
 
@@ -143,7 +140,7 @@ export class LinkReportsService {
       {
         displayName: existing.reporter.displayName,
         postTitle: existing.downloadLink.post.title,
-        fileName: fileNameOf(existing.downloadLink),
+        fileName: downloadDisplayName(existing.downloadLink),
       },
       existing.reporter.email,
     );

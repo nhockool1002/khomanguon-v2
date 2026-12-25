@@ -359,6 +359,7 @@ export interface DownloaderInfo {
 }
 
 export interface DownloadLinkPublic extends DownloadLinkAdmin {
+  isMain: boolean;
   downloaders: DownloaderInfo[];
 }
 

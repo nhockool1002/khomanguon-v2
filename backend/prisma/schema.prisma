@@ -638,6 +638,7 @@ model DownloadLink {
   objectKey         String
   sizeBytes         BigInt?
   priceP            Int             @default(0) // giá tính bằng $P, 0 = miễn phí
+  isMain            Boolean         @default(false) // link chính của bài; chưa link nào được tick thì link tạo sớm nhất là chính
   createdAt         DateTime        @default(now())
 
   grants  DownloadGrant[]

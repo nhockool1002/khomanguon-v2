@@ -1,4 +1,4 @@
-import { IsInt, IsOptional, IsString, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, Min, MinLength } from 'class-validator';
 
 export class CreateDownloadLinkDto {
   @IsString()
@@ -22,4 +22,8 @@ export class CreateDownloadLinkDto {
   @IsInt()
   @Min(0)
   priceP: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isMain?: boolean;
 }

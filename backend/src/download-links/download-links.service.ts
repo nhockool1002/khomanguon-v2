@@ -14,6 +14,7 @@ import { AuditLogService } from '../audit-log/audit-log.service';
 import { EXCLUDE_ADMIN_USER_WHERE } from '../common/exclude-admin-user.filter';
 import { resolveStyleRoleSlug } from '../roles/style-role.util';
 import { SubscriptionService } from '../subscriptions/subscription.service';
+import { downloadDisplayName } from './display-name.util';
 import { CreateDownloadLinkDto } from './dto/create-download-link.dto';
 import { UpdateDownloadLinkDto } from './dto/update-download-link.dto';
 
@@ -26,6 +27,7 @@ function toPublicShape(link: {
   storageProviderId: string;
   sizeBytes: bigint | null;
   priceP: number;
+  isMain: boolean;
 }) {
   return {
     id: link.id,
@@ -36,6 +38,7 @@ function toPublicShape(link: {
     storageProviderId: link.storageProviderId,
     sizeBytes: link.sizeBytes === null ? null : Number(link.sizeBytes),
     priceP: link.priceP,
+    isMain: link.isMain,
   };
 }
 
@@ -65,8 +68,10 @@ export class DownloadLinksService {
         objectKey: dto.objectKey,
         sizeBytes: dto.sizeBytes !== undefined ? BigInt(dto.sizeBytes) : null,
         priceP: dto.priceP,
+        isMain: dto.isMain ?? false,
       },
     });
+    if (dto.isMain) await this.unsetOtherMainLinks(postId, link.id);
     return toPublicShape(link);
   }
 
@@ -88,8 +93,10 @@ export class DownloadLinksService {
           sizeBytes: BigInt(dto.sizeBytes),
         }),
         ...(dto.priceP !== undefined && { priceP: dto.priceP }),
+        ...(dto.isMain !== undefined && { isMain: dto.isMain }),
       },
     });
+    if (dto.isMain) await this.unsetOtherMainLinks(link.postId, link.id);
     return toPublicShape(link);
   }
 
@@ -103,7 +110,24 @@ export class DownloadLinksService {
       where: { postId },
       orderBy: { createdAt: 'asc' },
     });
-    return Promise.all(links.map((link) => this.toPublicInfo(link)));
+    // Luôn trả đúng 1 link chính (kể cả bài chưa tick link nào) và xếp nó lên đầu.
+    const main = links.find((link) => link.isMain) ?? links[0];
+    const ordered = [...links].sort(
+      (a, b) => Number(b === main) - Number(a === main),
+    );
+    return Promise.all(
+      ordered.map((link) =>
+        this.toPublicInfo({ ...link, isMain: link === main }),
+      ),
+    );
+  }
+
+  // Mỗi bài chỉ có 1 link chính — tick link này thì bỏ tick các link còn lại.
+  private async unsetOtherMainLinks(postId: string, mainLinkId: string) {
+    await this.prisma.downloadLink.updateMany({
+      where: { postId, id: { not: mainLinkId } },
+      data: { isMain: false },
+    });
   }
 
   private async toPublicInfo(link: {
@@ -113,6 +137,7 @@ export class DownloadLinksService {
     storageProviderId: string;
     sizeBytes: bigint | null;
     priceP: number;
+    isMain: boolean;
   }) {
     const [downloaders, sizeBytes] = await Promise.all([
       this.prisma.downloadGrant.findMany({
@@ -244,7 +269,7 @@ export class DownloadLinksService {
       where: { id: link.postId },
       select: { title: true },
     });
-    const fileName = link.objectKey.split('/').pop() || link.label;
+    const fileName = downloadDisplayName(link);
     // Ghi rõ tên bài viết + file vào note của WalletTransaction — trang Quản lý giao dịch ($P) chỉ
     // có referenceType/referenceId (id thô, không đọc được) nên trước đây không biết ngay giao dịch
     // ứng với file/game nào nếu không tra riêng.

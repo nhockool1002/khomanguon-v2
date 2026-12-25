@@ -12,6 +12,14 @@ export function formatViewCount(count: number): string {
   return `${count} lượt xem`;
 }
 
+// Khớp backend/src/download-links/display-name.util.ts: ưu tiên "Tên hiển thị" đặt trong CMS, để
+// trống (label = objectKey) thì chỉ hiện tên file.
+export function downloadDisplayName(link: { label: string; objectKey: string }): string {
+  const label = link.label.trim();
+  if (label && label !== link.objectKey) return label;
+  return link.objectKey.split("/").pop() || link.objectKey;
+}
+
 export function formatFileSize(bytes: number | null): string {
   if (!bytes || bytes <= 0) return "—";
   const units = ["B", "KB", "MB", "GB", "TB"];

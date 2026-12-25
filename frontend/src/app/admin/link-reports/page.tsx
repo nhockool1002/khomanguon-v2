@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { apiFetch, ApiError } from "@/lib/api";
 import { PERMISSIONS } from "@/lib/permissions";
+import { downloadDisplayName } from "@/lib/format";
 import type { LinkReport, LinkReportStatus } from "@/lib/types";
 import { ErrorBanner, FormField, SubmitButton, SuccessBanner } from "@/components/ui";
 import { ForbiddenPage } from "@/components/forbidden-page";
@@ -147,7 +148,7 @@ export default function AdminLinkReportsPage() {
                   {r.downloadLink.post.title}
                 </Link>
                 <span>·</span>
-                <span className="font-mono">{r.downloadLink.objectKey.split("/").pop() || r.downloadLink.label}</span>
+                <span className="font-mono">{downloadDisplayName(r.downloadLink)}</span>
                 <span>·</span>
                 <span>{new Date(r.createdAt).toLocaleString("vi-VN")}</span>
                 <span className={`rounded-full px-2 py-0.5 font-medium ${STATUS_COLOR[r.status]}`}>
