@@ -89,6 +89,9 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
+    env:
+      # Bật chuyển tiếp /auth cho test trình duyệt (cả lúc build lẫn lúc chạy).
+      AUTH_PROXY_SECRET: ci-proxy-secret
     defaults:
       run:
         working-directory: frontend

@@ -8,6 +8,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
+import { proxyClientIp } from './common/proxy-client-ip';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -17,6 +18,7 @@ async function bootstrap() {
   // không set trust proxy thì req.ip/@Ip() trả về IP nội bộ của proxy thay vì IP client thật, làm
   // sai mọi cơ chế dựa theo IP (DownloadRateLimitGuard, DownloadEvent.ipAddress, PostViewTracker...).
   app.set('trust proxy', 1);
+  app.use(proxyClientIp(process.env.AUTH_PROXY_SECRET));
 
   const uploadsDir = join(process.cwd(), 'uploads');
   mkdirSync(uploadsDir, { recursive: true });

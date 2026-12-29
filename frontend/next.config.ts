@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Trình duyệt chỉ cần biết có bật chuyển tiếp /auth hay không (xem src/proxy.ts) — không lộ bí mật.
+  env: { NEXT_PUBLIC_AUTH_SAME_ORIGIN: process.env.AUTH_PROXY_SECRET ? "1" : "" },
 };
 
 // Sentry: bắt lỗi frontend (xem src/instrumentation*.ts). Upload source map chỉ chạy khi có

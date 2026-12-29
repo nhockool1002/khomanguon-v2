@@ -30,7 +30,7 @@ async function logIn(page: Page, permissionKeys: string[] = []) {
     "access-control-allow-origin": "http://localhost:3000",
     "access-control-allow-credentials": "true",
   } });
-  await page.route(`${API}/auth/refresh`, (r) => r.fulfill(json({ accessToken: "test" })));
+  await page.route("**/auth/refresh", (r) => r.fulfill(json({ accessToken: "test" })));
   await page.route(`${API}/users/me`, (r) =>
     r.fulfill(json({ id: "u1", email: "a@example.com", displayName: "Kang", avatarUrl: null, emailVerified: true, permissionKeys, showPostPopup: false })),
   );

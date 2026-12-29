@@ -41,7 +41,22 @@ createServer((req, res) => {
   }
   if (pathname === "/posts") return json(list);
   if (/^\/posts\/bai-\d+$/.test(pathname)) return json(items[0]);
-  if (pathname === "/auth/refresh") return json({ accessToken: null });
+  // Đăng nhập chỉ nhận qua proxy của web (kèm bí mật); cookie giả lập đúng kiểu backend thật.
+  if (pathname.startsWith("/auth/") && req.headers["x-proxy-secret"] !== "ci-proxy-secret") {
+    return json({ accessToken: null });
+  }
+  if (pathname === "/auth/login") {
+    res.setHeader("Set-Cookie", "refresh_token=ok; Path=/auth; HttpOnly; SameSite=Lax");
+    return json({ accessToken: "test" });
+  }
+  if (pathname === "/auth/refresh") {
+    const loggedIn = (req.headers.cookie ?? "").includes("refresh_token=ok");
+    return json({ accessToken: loggedIn ? "test" : null });
+  }
+  if (pathname === "/users/me" && req.headers.authorization === "Bearer test") {
+    return json({ ...author, email: "a@example.com", emailVerified: true, permissionKeys: ["settings.general"], showPostPopup: false });
+  }
+  if (pathname === "/recaptcha/config") return json({ enabled: false, siteKey: null });
   if (pathname === "/widgets") {
     return json(
       [
