@@ -29,7 +29,9 @@ interface ApiFetchOptions extends RequestInit {
 async function rawFetch(path: string, options: RequestInit) {
   // FormData (upload file) phải để browser tự set Content-Type kèm boundary — không ghi đè.
   const isFormData = options.body instanceof FormData;
-  return fetch(`${API_URL}${path}`, {
+  // /auth/* đọc/ghi cookie nên đi qua chính domain web khi đã bật chuyển tiếp (src/proxy.ts).
+  const sameOrigin = process.env.NEXT_PUBLIC_AUTH_SAME_ORIGIN === "1" && path.startsWith("/auth/");
+  return fetch(`${sameOrigin ? "" : API_URL}${path}`, {
     ...options,
     credentials: "include",
     headers: {
