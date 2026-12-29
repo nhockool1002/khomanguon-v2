@@ -8,7 +8,7 @@ test("đăng nhập xong tải lại trang vẫn còn phiên, /auth đi qua doma
     if (url.pathname.startsWith("/auth/")) authHosts.add(url.host);
   });
   await page.goto("/dang-nhap");
-  await page.getByLabel("Email").fill("a@example.com");
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill("a@example.com");
   await page.getByLabel("Mật khẩu").fill("test-password");
   await page.getByRole("button", { name: "Đăng nhập" }).click();
   // Tài khoản admin bị tải lại cả trang về "/" — đúng tình huống trước đây bị văng ra.
